@@ -142,7 +142,6 @@
         <button data-w="390">Phone</button>
       </div>
       <a class="btn" id="v-open" target="_blank" rel="noopener">Open in new tab &nearr;</a>
-      <button class="btn" id="v-pack" type="button" hidden title="Save this variant, with the fonts and colours chosen here, as one self-contained HTML file">Package&hellip;</button>
       <div class="fontbar" id="v-fonts" hidden>
         <span class="f-k">Fonts</span>
         <select id="f-combo" aria-label="Font combination"></select>
@@ -310,7 +309,6 @@
   }
   function renderFonts() {
     var bar = $('v-fonts');
-    $('v-pack').hidden = !fontsActive();
     if (!fontsActive()) { bar.hidden = true; return; }
     bar.hidden = false;
     combos = AF.combosFor(state.n - 1, PL[state.n - 1]);
@@ -339,35 +337,6 @@
   $('f-reset').onclick = function () { setFonts(combos[0]); };
   $('frame').addEventListener('load', sendFonts);
 
-  /* ---- package the current variant (Main only) as one self-contained HTML file ---- */
-  $('v-pack').onclick = async function () {
-    if (!fontsActive()) return;
-    var btn = this, name = 'arrow-main-' + state.n + '.html', handle = null, id = 'p' + Date.now(), timer;
-    if (window.showSaveFilePicker) {
-      try { handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }] }); }
-      catch (e) { if (e && e.name === 'AbortError') return; handle = null; }
-    }
-    if (!handle) {
-      name = window.prompt('File name for the packaged page:', name);
-      if (!name) return;
-      if (!/\.html?$/i.test(name)) name += '.html';
-    }
-    function finish(label) { clearTimeout(timer); window.removeEventListener('message', onMsg); btn.textContent = label; setTimeout(function () { btn.textContent = 'Package\u2026'; btn.disabled = false; }, 2500); }
-    async function onMsg(e) {
-      if (!e.data || e.data.arrowPackaged !== id) return;
-      if (e.data.error) { finish('Failed'); alert('Packaging failed: ' + e.data.error); return; }
-      var blob = new Blob([e.data.html], { type: 'text/html' });
-      try {
-        if (handle) { var w = await handle.createWritable(); await w.write(blob); await w.close(); }
-        else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
-        finish('Saved (' + (blob.size / 1e6).toFixed(1) + ' MB)');
-      } catch (err) { finish('Failed'); alert('Could not save the file: ' + err); }
-    }
-    btn.disabled = true; btn.textContent = 'Packaging\u2026';
-    window.addEventListener('message', onMsg);
-    timer = setTimeout(function () { finish('Timed out'); }, 60000);
-    $('frame').contentWindow.postMessage({ arrowPackage: id }, '*');
-  };
 
   /* ---- colours (Main series only) ---- */
   var COL_KEY = 'arrow-variants-colours', colSel = {}, AC = window.ARROW_COLOURS;
