@@ -10,7 +10,8 @@ window.CATALOG = [
    "Dashboard",
    "Stamp",
    "Institutional",
-   "Slab"
+   "Slab",
+   "Hairline"
   ]
  },
  {
@@ -22,7 +23,6 @@ window.CATALOG = [
    "Magazine",
    "Soft rounded",
    "Bauhaus",
-   "Hairline",
    "Colour field",
    "Luxury",
    "Book",

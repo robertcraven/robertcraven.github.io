@@ -38,9 +38,6 @@
 [data-ae="journal"] .sec-head h2 { font-variant-caps: all-small-caps; letter-spacing: .14em; font-weight: 500; font-size: 1.7rem; }
 [data-ae="journal"] .sec-head h2::after { content: "\2042"; display: block; font-size: .9rem; color: var(--accent); letter-spacing: 0; margin-top: .2em; }
 [data-ae="journal"] .about-cols p { text-align: justify; hyphens: auto; }
-[data-ae="journal"] .pubs { counter-reset: ref; }
-[data-ae="journal"] .pubs li { counter-increment: ref; position: relative; padding-left: 3.2em !important; }
-[data-ae="journal"] .pubs li::before { content: "[" counter(ref) "]"; position: absolute; left: 0; top: 18px; font: 500 .95rem var(--text); color: var(--accent); }
 [data-ae="journal"] .areas h3 { font-style: italic; }
 
 /* ========== 5  Mono spec: a technical document ========== */
@@ -273,7 +270,7 @@
 [data-ae="dots"] .hero h1 { letter-spacing: -.04em; }
 
 /* ========== 30  Mono editorial: black and white, big photos ========== */
-[data-ae="mono"] .hero h1 { font-size: clamp(3.2rem, 8vw, 7rem); letter-spacing: -.05em; line-height: .92; }
+[data-ae="mono"] .hero h1 { font-size: clamp(3.2rem, 8vw, 7rem); letter-spacing: -.044em; line-height: .92; } /* was -.05em */
 [data-ae="mono"] .sec-head h2 { font-size: clamp(2.4rem, 5vw, 4.2rem); letter-spacing: -.045em; }
 [data-ae="mono"] .section + .section { border-top: 1px solid var(--ink); }
 @media (min-width: 1000px) { [data-ae="mono"] .people { grid-template-columns: repeat(4, 1fr) !important; gap: 28px !important; } }

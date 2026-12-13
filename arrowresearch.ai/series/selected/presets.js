@@ -83,7 +83,7 @@ window.PRESETS = {
  },
  {
   "n": "Scholarly journal",
-  "desc": "Centred, small capitals, numbered references",
+  "desc": "Centred, small capitals, italic headings",
   "d": "EB Garamond",
   "t": "EB Garamond",
   "u": "Source Sans 3",
@@ -436,6 +436,76 @@ window.PRESETS = {
     "Aleo",
     "Fira Sans",
     "Fira Sans",
+    ""
+   ]
+  ]
+ },
+ {
+  "n": "Hairline",
+  "desc": "Light, airy and quiet: thin rules, tiny labels, lots of space",
+  "d": "Hanken Grotesk",
+  "t": "Hanken Grotesk",
+  "u": "Hanken Grotesk",
+  "h1w": 400,
+  "dw": 400,
+  "ht": "-0.02em",
+  "vars": {
+   "bg": "#ffffff",
+   "alt": "#f6f7f8",
+   "ink": "#1c1f24",
+   "muted": "#6a717c",
+   "rule": "#eceef1",
+   "accent": "#475569",
+   "deep": "#334155",
+   "areaw": "500"
+  },
+  "nav": "centre",
+  "hero": "type",
+  "layout": "stack",
+  "head": "plain",
+  "about": "cols",
+  "areas": "rows",
+  "pubs": "rows",
+  "team": "grid",
+  "car": "alt",
+  "contact": "centre",
+  "foot": "plain",
+  "r": "0",
+  "struct": "v2",
+  "abouttrim": "1",
+  "pubsum": "show",
+  "copy": "2",
+  "tagline": "1",
+  "phonenav": "menu",
+  "areasb": "1",
+  "ae": "hairline",
+  "fs": [
+   [
+    "Inter",
+    "Inter",
+    "Inter",
+    "Inter",
+    ""
+   ],
+   [
+    "Albert Sans",
+    "Albert Sans",
+    "Albert Sans",
+    "Albert Sans",
+    ""
+   ],
+   [
+    "Work Sans",
+    "Work Sans",
+    "Work Sans",
+    "Work Sans",
+    ""
+   ],
+   [
+    "Instrument Sans",
+    "Instrument Sans",
+    "Instrument Sans",
+    "Instrument Sans",
     ""
    ]
   ]
