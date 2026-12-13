@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrow Research · Design variants</title>
+<link rel="icon" href="cascade.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --ink: #15171c; --muted: #646a74; --rule: #e1e4e8;
+    --accent: #8e1f2f; --accent-soft: #f6e9eb; --star: #d39b14;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+  body { display: grid; grid-template-columns: 290px minmax(0, 1fr); grid-template-rows: 100%; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: inherit; }
+
+  /* ---- Sidebar: series ---- */
+  .side { background: var(--panel); border-right: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 22px 22px 18px; border-bottom: 1px solid var(--rule); }
+  .brand img { width: 22px; height: 28px; }
+  .brand b { display: block; font-size: 15px; }
+  .brand span { display: block; font-size: 12px; color: var(--muted); }
+  .series { list-style: none; margin: 0; padding: 10px; overflow-y: auto; flex: 1; }
+  .series li + li { margin-top: 2px; }
+  .series button { width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 11px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+  .series button:hover { background: var(--bg); }
+  .series button[aria-current="true"] { background: var(--accent-soft); }
+  .series .s-title { font-weight: 600; font-size: 14px; }
+  .series .s-id { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .series .s-count { grid-row: 1; grid-column: 2; font-size: 12px; color: var(--muted); align-self: center; }
+  .series .s-desc { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .series button[aria-current="true"] .s-title { color: var(--accent); }
+  .side-foot { padding: 14px 22px 18px; border-top: 1px solid var(--rule); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  kbd { font: inherit; font-size: 11px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--bg); }
+
+  /* ---- Grid of variants ---- */
+  .main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .grid-view { overflow-y: auto; padding: 28px 32px 48px; }
+  .grid-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  .grid-head h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+  .grid-head p { margin: 0; color: var(--muted); font-size: 14px; flex-basis: 100%; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+  .card { position: relative; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; text-align: left; padding: 0; transition: box-shadow .15s, transform .15s, border-color .15s; }
+  .card:hover { box-shadow: 0 10px 28px rgba(0,0,0,.12); transform: translateY(-2px); border-color: #cfd3d9; }
+  .card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; background: #eceef1; }
+  .card .c-text { display: flex; gap: 8px; padding: 11px 12px 12px; align-items: baseline; border-top: 1px solid var(--rule); }
+  .card .c-n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.6em; }
+  .card .c-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .star { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.15); font-size: 17px; line-height: 1; color: #9aa0a8; }
+  .star.on { color: var(--star); }
+  .card .star { opacity: 0; transition: opacity .15s; }
+  .card:hover .star, .card .star.on, .card .star:focus-visible { opacity: 1; }
+  .empty { color: var(--muted); font-size: 14px; padding: 40px 0; }
+
+  /* ---- Viewer ---- */
+  .viewer { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  body.viewing .grid-view { display: none; }
+  body.viewing .viewer { display: flex; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  .bar .btn { background: var(--panel); border: 1px solid var(--rule); border-radius: 7px; padding: 7px 12px; font-size: 13px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .bar .btn:hover { border-color: #b9bec6; }
+  .bar .btn.icon { width: 36px; justify-content: center; padding: 7px 0; }
+  .bar select { font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 7px; background: var(--panel); max-width: 340px; }
+  .bar .where { font-size: 13px; color: var(--muted); padding: 0 6px; white-space: nowrap; }
+  .bar .where b { color: var(--ink); }
+  .bar .spacer { flex: 1; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; }
+  .seg button { border: 0; background: var(--panel); padding: 7px 11px; font-size: 13px; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .bar .star { position: static; box-shadow: none; border: 1px solid var(--rule); width: 36px; height: 34px; border-radius: 7px; }
+  .fontbar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 8px; margin-top: 2px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--muted); }
+  .fontbar[hidden] { display: none; }
+  .fontbar label, .fontbar .lbl { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .fontbar select { font: inherit; font-size: 12.5px; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 7px; background: var(--panel); color: var(--ink); max-width: 150px; }
+  .fontbar #f-combo { max-width: 270px; font-weight: 600; }
+  .fontbar .btn { padding: 5px 10px; font-size: 12px; }
+  .fontbar .f-k { font-weight: 600; color: var(--ink); }
+  .fontbar .f-k.c-k { min-width: 3.1em; }
+  .cpick { position: relative; display: inline-block; }
+  .cpick > button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 12.5px; padding: 4px 8px 4px 6px; border: 1px solid var(--rule); border-radius: 7px; background: var(--panel); color: var(--ink); min-width: 150px; text-align: left; }
+  .cpick.wide > button { min-width: 230px; font-weight: 600; }
+  .cpick > button::after { content: ""; margin-left: auto; border: 4px solid transparent; border-top-color: currentColor; transform: translateY(2px); }
+  .cpick ul { position: absolute; z-index: 50; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 420px; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.16); }
+  .cpick ul[hidden] { display: none; }
+  .cpick li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 5px; font-size: 12.5px; color: var(--ink); white-space: nowrap; cursor: pointer; }
+  .cpick li.sel { font-weight: 600; }
+  .cpick li.act, .cpick li:hover { background: rgba(0,0,0,.06); }
+  .cpick li.grp { cursor: default; background: none; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding-top: 8px; }
+  .sw { display: inline-flex; flex: none; border: 1px solid rgba(0,0,0,.18); border-radius: 4px; overflow: hidden; }
+  .sw i { display: block; width: 13px; height: 16px; }
+  .sw.page i:first-child { width: 22px; }
+  .fontbar + .fontbar { border-top: 0; padding-top: 2px; margin-top: 0; }
+  .stage { flex: 1; min-height: 0; overflow: auto; display: flex; justify-content: center; background: #dfe2e6; }
+  .stage iframe { border: 0; background: #fff; width: 100%; height: 100%; display: block; }
+  .stage.w-1280 iframe { width: 1280px; flex: none; }
+  .stage.w-390 { padding: 18px 0; }
+  .stage.w-390 iframe { width: 390px; flex: none; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.25); height: calc(100% - 0px); }
+
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .side { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .side-foot { display: none; }
+    .grid-view { padding: 18px 16px 40px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  }
+</style>
+<script src="catalog.js"></script>
+</head>
+<body>
+
+<aside class="side">
+  <div class="brand"><img src="cascade.svg" alt=""><div><b>Arrow Research</b><span>Website design variants</span></div></div>
+  <ul class="series" id="series"></ul>
+  <div class="side-foot">
+    Click a series, then a variant. In a variant: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step, <kbd>S</kbd> star, <kbd>Esc</kbd> back to the grid.
+    Stars are saved in this browser.
+  </div>
+</aside>
+
+<div class="main">
+  <section class="grid-view" id="grid-view">
+    <div class="grid-head"><h1 id="g-title"></h1><p id="g-desc"></p></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="viewer" id="viewer">
+    <div class="bar">
+      <button class="btn" id="v-back" title="Back to the grid (Esc)">&larr; All variants</button>
+      <span class="where" id="v-where"></span>
+      <button class="btn icon" id="v-prev" title="Previous (←)">&lsaquo;</button>
+      <select id="v-select" aria-label="Choose variant"></select>
+      <button class="btn icon" id="v-next" title="Next (→)">&rsaquo;</button>
+      <button class="star" id="v-star" title="Star this variant (S)">&#9733;</button>
+      <span class="spacer"></span>
+      <div class="seg" role="group" aria-label="Preview width">
+        <button data-w="full" aria-pressed="true">Full</button>
+        <button data-w="1280">Laptop</button>
+        <button data-w="390">Phone</button>
+      </div>
+      <a class="btn" id="v-open" target="_blank" rel="noopener">Open in new tab &nearr;</a>
+      <button class="btn" id="v-pack" type="button" hidden title="Save this variant, with the fonts and colours chosen here, as one self-contained HTML file">Package&hellip;</button>
+      <div class="fontbar" id="v-fonts" hidden>
+        <span class="f-k">Fonts</span>
+        <select id="f-combo" aria-label="Font combination"></select>
+        <label>Headings <select data-role="d" aria-label="Heading font"></select></label>
+        <label>Body <select data-role="t" aria-label="Body font"></select></label>
+        <label>Labels <select data-role="u" aria-label="Label and navigation font"></select></label>
+        <label>Mono <select data-role="m" aria-label="Mono font for dates, tags and small labels"></select></label>
+        <button class="btn" id="f-reset" type="button" title="Back to the variant's own fonts">Reset</button>
+      </div>
+      <div class="fontbar" id="v-colours" hidden>
+        <span class="f-k c-k">Colours</span>
+        <div class="cpick wide" id="c-combo" data-label="Colour palette"></div>
+        <span class="lbl">Accent <div class="cpick" id="c-accent" data-label="Accent colour"></div></span>
+        <span class="lbl">Page <div class="cpick" id="c-page" data-label="Page colours"></div></span>
+        <button class="btn" id="c-reset" type="button" title="Back to the variant's own colours">Reset</button>
+      </div>
+    </div>
+    <div class="stage" id="stage"><iframe id="frame" title="Variant preview"></iframe></div>
+  </section>
+</div>
+
+<script src="series/selected/presets.js"></script>
+<script>window.PRESETS_BY = { selected: window.PRESETS };</script>
+<script src="series/others/presets.js"></script>
+<script>window.PRESETS_BY.others = window.PRESETS;</script>
+<script src="series/others/fonts.js"></script>
+<script src="series/others/colours.js"></script>
+<script>
+(function () {
+  var CAT = window.CATALOG, byId = {};
+  CAT.forEach(function (s) { byId[s.id] = s; });
+  var STAR_KEY = 'arrow-variants-stars', stars = {};
+  try { stars = JSON.parse(localStorage.getItem(STAR_KEY) || '{}') || {}; } catch (e) {}
+  // carry over stars saved under the old series codes
+  if (/^#\/new\//.test(location.hash)) history.replaceState(null, '', location.hash.replace(/^#\/new\//, '#/main/'));
+  if (/^#\/principled(\/|$)/.test(location.hash)) history.replaceState(null, '', location.hash.replace(/^#\/principled/, '#/others'));
+  var OLD = { 'principled': 'others', 'new': 'main', 'Dalal': 'bold', 'Best': 'basic-variations', '04': 'basic', '03': 'classic-layout-variants', '02': 'classic-plain' }, moved = false;
+  Object.keys(stars).forEach(function (k) { var p = k.split('/'); if (OLD[p[0]]) { stars[OLD[p[0]] + '/' + p[1]] = 1; delete stars[k]; moved = true; } });
+  if (moved) { try { localStorage.setItem(STAR_KEY, JSON.stringify(stars)); } catch (e) {} }
+  function saveStars() { try { localStorage.setItem(STAR_KEY, JSON.stringify(stars)); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { series: CAT[0].id, n: 0 }, width = 'full';
+
+  function url(sid, n) { return 'series/' + sid + '/index.html?s=' + n; }
+  function thumb(sid, n) { return 'thumbs/' + sid + '/' + n + '.jpg'; }
+  function key(sid, n) { return sid + '/' + n; }
+  function starredList() {
+    var out = [];
+    CAT.forEach(function (s) { s.variants.forEach(function (name, i) { if (stars[key(s.id, i + 1)]) out.push({ sid: s.id, n: i + 1, name: name }); }); });
+    return out;
+  }
+
+  /* ---- sidebar ---- */
+  function renderSide() {
+    var ul = $('series'); ul.innerHTML = '';
+    var starCount = starredList().length;
+    var items = [{ id: '★', title: 'Starred', desc: 'Variants you have starred, from any series.', count: starCount }]
+      .concat(CAT.map(function (s) { return { id: s.id, title: s.title, desc: s.desc, count: s.variants.length }; }));
+    items.forEach(function (it) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.setAttribute('aria-current', state.series === it.id && !document.body.classList.contains('viewing') ? 'true' : (state.series === it.id ? 'true' : 'false'));
+      b.innerHTML = '<span class="s-title">' + it.title + '' + '</span>' +
+        '<span class="s-count">' + it.count + '</span><span class="s-desc">' + it.desc + '</span>';
+      b.onclick = function () { location.hash = '#/' + encodeURIComponent(it.id); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  /* ---- grid ---- */
+  function card(sid, n, name, label) {
+    var b = document.createElement('button'); b.className = 'card'; b.type = 'button';
+    b.innerHTML = '<img loading="lazy" src="' + thumb(sid, n) + '" alt="">' +
+      '<span class="c-text"><span class="c-n">' + (label || n) + '</span><span class="c-name">' + name + '</span></span>';
+    var st = document.createElement('span'); st.className = 'star' + (stars[key(sid, n)] ? ' on' : ''); st.innerHTML = '&#9733;';
+    st.setAttribute('role', 'button'); st.setAttribute('tabindex', '0'); st.title = 'Star';
+    st.onclick = function (e) { e.stopPropagation(); toggleStar(sid, n); st.className = 'star' + (stars[key(sid, n)] ? ' on' : ''); renderSide(); };
+    b.appendChild(st);
+    b.onclick = function () { location.hash = '#/' + encodeURIComponent(sid) + '/' + n; };
+    return b;
+  }
+  function renderGrid() {
+    var g = $('grid'); g.innerHTML = '';
+    if (state.series === '★') {
+      $('g-title').textContent = 'Starred';
+      var list = starredList();
+      $('g-desc').textContent = list.length ? list.length + ' starred variant' + (list.length > 1 ? 's' : '') + ' across all series.' : '';
+      if (!list.length) g.innerHTML = '<p class="empty">Nothing starred yet. Hover over a variant and click ★, or press S while viewing one.</p>';
+      list.forEach(function (it) { g.appendChild(card(it.sid, it.n, it.name, byId[it.sid].title + ' #' + it.n)); });
+      return;
+    }
+    var s = byId[state.series];
+    $('g-title').textContent = s.title;
+    $('g-desc').textContent = s.desc + ' ' + s.variants.length + ' variants.';
+    s.variants.forEach(function (name, i) { g.appendChild(card(s.id, i + 1, name)); });
+  }
+
+  /* ---- viewer ---- */
+  function toggleStar(sid, n) { var k = key(sid, n); if (stars[k]) delete stars[k]; else stars[k] = 1; saveStars(); }
+  function renderViewer() {
+    var s = byId[state.series], n = state.n;
+    $('v-where').innerHTML = '<b>' + s.title + '</b> · ' + n + ' of ' + s.variants.length;
+    var sel = $('v-select'); sel.innerHTML = '';
+    s.variants.forEach(function (name, i) { var o = document.createElement('option'); o.value = i + 1; o.textContent = (i + 1) + '. ' + name; sel.appendChild(o); });
+    sel.value = n;
+    var u = url(s.id, n);
+    if ($('frame').getAttribute('src') !== u) $('frame').setAttribute('src', u);
+    $('v-open').href = u;
+    $('v-star').className = 'star' + (stars[key(s.id, n)] ? ' on' : '');
+    document.title = s.title + ' · ' + n + '. ' + s.variants[n - 1] + ' · Arrow variants';
+    if (typeof renderFonts === 'function') { renderFonts(); sendFonts(); }
+    if (typeof renderColours === 'function') { renderColours(); sendColours(); }
+  }
+  function step(d) {
+    var s = byId[state.series], n = ((state.n - 1 + d + s.variants.length) % s.variants.length) + 1;
+    location.hash = '#/' + encodeURIComponent(s.id) + '/' + n;
+  }
+  $('v-prev').onclick = function () { step(-1); };
+  $('v-next').onclick = function () { step(1); };
+  $('v-select').onchange = function () { location.hash = '#/' + encodeURIComponent(state.series) + '/' + this.value; };
+  $('v-back').onclick = function () { location.hash = '#/' + encodeURIComponent(state.series); };
+  $('v-star').onclick = function () { toggleStar(state.series, state.n); renderViewer(); renderSide(); };
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.onclick = function () {
+      width = b.dataset.w;
+      Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.setAttribute('aria-pressed', x === b); });
+      $('stage').className = 'stage' + (width === 'full' ? '' : ' w-' + width);
+    };
+  });
+
+
+  /* ---- fonts (Main series only) ---- */
+  var FONT_KEY = 'arrow-variants-fonts', fontSel = {};
+  try { fontSel = JSON.parse(localStorage.getItem(FONT_KEY) || '{}') || {}; } catch (e) {}
+  function renameSeries(o) { var ch = false; Object.keys(o).forEach(function (k) { if (k.indexOf('principled/') === 0) { o['others/' + k.slice(11)] = o[k]; delete o[k]; ch = true; } }); return ch; } // the series was renamed Principled -> Others
+  if (renameSeries(fontSel)) saveFonts();
+  function saveFonts() { try { localStorage.setItem(FONT_KEY, JSON.stringify(fontSel)); } catch (e) {} }
+  var AF = window.ARROW_FONTS, PL = [], combos = [];
+  function seriesPresets() { var p = window.PRESETS_BY && window.PRESETS_BY[state.series]; return p ? p.list : null; }
+  function fontsActive() { PL = seriesPresets() || []; return AF && PL.length && PL[state.n - 1]; }
+  function sameFonts(a, b) { return a.d === b.d && a.t === b.t && a.u === b.u && (a.m || '') === (b.m || ''); }
+  function currentFonts() { return fontSel[key(state.series, state.n)] || combos[0]; }
+  function fillRole(sel, role, cur) {
+    var opts = AF.roleOptions[role], seen = {}, html = '', g, list;
+    function opt(f) { seen[f] = 1; return '<option value="' + f + '">' + AF.label(f) + '</option>'; }
+    var extra = combos.map(function (c) { return c[role] || ''; }).concat([cur]);
+    for (g in opts) { list = opts[g].filter(function (f) { return !seen[f]; }); if (list.length) html += '<optgroup label="' + g + '">' + list.map(opt).join('') + '</optgroup>'; }
+    extra = extra.filter(function (f, i) { return !seen[f] && extra.indexOf(f) === i; });
+    if (extra.length) html += '<optgroup label="Other">' + extra.map(opt).join('') + '</optgroup>';
+    sel.innerHTML = html; sel.value = cur;
+  }
+  function sendFonts() {
+    if (!fontsActive()) return;
+    var f = currentFonts(), orig = sameFonts(f, combos[0]);
+    try { $('frame').contentWindow.postMessage({ arrowFonts: orig ? null : { d: f.d, t: f.t, u: f.u, m: f.m || '' } }, '*'); } catch (e) {}
+    updateOpen();
+  }
+  function updateOpen() {
+    var u = url(state.series, state.n);
+    if (fontsActive()) {
+      var f = currentFonts(), c = currentColours();
+      if (!sameFonts(f, combos[0])) u += '&fd=' + encodeURIComponent(f.d) + '&ft=' + encodeURIComponent(f.t) + '&fu=' + encodeURIComponent(f.u) + '&fm=' + encodeURIComponent(f.m || '');
+      if (c.a || c.p) u += '&ca=' + encodeURIComponent(c.a) + '&cp=' + encodeURIComponent(c.p);
+    }
+    $('v-open').href = u;
+  }
+  function renderFonts() {
+    var bar = $('v-fonts');
+    $('v-pack').hidden = !fontsActive();
+    if (!fontsActive()) { bar.hidden = true; return; }
+    bar.hidden = false;
+    combos = AF.combosFor(state.n - 1, PL[state.n - 1]);
+    var f = currentFonts(), cs = $('f-combo'), match = -1;
+    var html = '', grp = null;
+    combos.forEach(function (c, i) {
+      if (match < 0 && sameFonts(c, f)) match = i;
+      if ((c.g || '') !== grp) { if (grp !== null && grp !== '') html += '</optgroup>'; grp = c.g || ''; if (grp) html += '<optgroup label="' + grp + '">'; }
+      html += '<option value="' + i + '">' + c.n + '</option>';
+    });
+    if (grp) html += '</optgroup>';
+    cs.innerHTML = html + '<option value="custom">Custom</option>';
+    cs.value = match >= 0 ? String(match) : 'custom';
+    Array.prototype.forEach.call(bar.querySelectorAll('select[data-role]'), function (s) { fillRole(s, s.dataset.role, f[s.dataset.role] || ''); });
+    $('f-reset').disabled = match === 0;
+  }
+  function setFonts(f) {
+    var k = key(state.series, state.n);
+    if (sameFonts(f, combos[0])) delete fontSel[k]; else fontSel[k] = { d: f.d, t: f.t, u: f.u, m: f.m || '' };
+    saveFonts(); renderFonts(); sendFonts();
+  }
+  $('f-combo').onchange = function () { if (this.value !== 'custom') setFonts(combos[+this.value]); };
+  Array.prototype.forEach.call(document.querySelectorAll('#v-fonts select[data-role]'), function (s) {
+    s.onchange = function () { var f = Object.assign({}, currentFonts()); f[s.dataset.role] = s.value; setFonts(f); };
+  });
+  $('f-reset').onclick = function () { setFonts(combos[0]); };
+  $('frame').addEventListener('load', sendFonts);
+
+  /* ---- package the current variant (Main only) as one self-contained HTML file ---- */
+  $('v-pack').onclick = async function () {
+    if (!fontsActive()) return;
+    var btn = this, name = 'arrow-main-' + state.n + '.html', handle = null, id = 'p' + Date.now(), timer;
+    if (window.showSaveFilePicker) {
+      try { handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }] }); }
+      catch (e) { if (e && e.name === 'AbortError') return; handle = null; }
+    }
+    if (!handle) {
+      name = window.prompt('File name for the packaged page:', name);
+      if (!name) return;
+      if (!/\.html?$/i.test(name)) name += '.html';
+    }
+    function finish(label) { clearTimeout(timer); window.removeEventListener('message', onMsg); btn.textContent = label; setTimeout(function () { btn.textContent = 'Package\u2026'; btn.disabled = false; }, 2500); }
+    async function onMsg(e) {
+      if (!e.data || e.data.arrowPackaged !== id) return;
+      if (e.data.error) { finish('Failed'); alert('Packaging failed: ' + e.data.error); return; }
+      var blob = new Blob([e.data.html], { type: 'text/html' });
+      try {
+        if (handle) { var w = await handle.createWritable(); await w.write(blob); await w.close(); }
+        else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+        finish('Saved (' + (blob.size / 1e6).toFixed(1) + ' MB)');
+      } catch (err) { finish('Failed'); alert('Could not save the file: ' + err); }
+    }
+    btn.disabled = true; btn.textContent = 'Packaging\u2026';
+    window.addEventListener('message', onMsg);
+    timer = setTimeout(function () { finish('Timed out'); }, 60000);
+    $('frame').contentWindow.postMessage({ arrowPackage: id }, '*');
+  };
+
+  /* ---- colours (Main series only) ---- */
+  var COL_KEY = 'arrow-variants-colours', colSel = {}, AC = window.ARROW_COLOURS;
+  try { colSel = JSON.parse(localStorage.getItem(COL_KEY) || '{}') || {}; } catch (e) {}
+  if (renameSeries(colSel)) saveColours();
+  function saveColours() { try { localStorage.setItem(COL_KEY, JSON.stringify(colSel)); } catch (e) {} }
+  var cCombos = [{ n: 'As designed', a: '', p: '' }].concat(AC ? AC.palettes : []);
+  function currentColours() { return colSel[key(state.series, state.n)] || { a: '', p: '' }; }
+  function ownColours() { var v = (PL[state.n - 1] || {}).vars || {}; return { accent: v.accent || '#8e1f2f', deep: v.deep || '#5e1220', bg: v.bg || '#ffffff', alt: v.alt || '#f3f4f6' }; }
+  function sendColours() {
+    if (!fontsActive() || !AC) return;
+    var c = currentColours();
+    try { $('frame').contentWindow.postMessage({ arrowColours: (c.a || c.p) ? { a: c.a, p: c.p } : null }, '*'); } catch (e) {}
+    updateOpen();
+  }
+  /* small listbox with colour swatches (native selects can't show them) */
+  function swatch(cols, cls) { return '<span class="sw' + (cls ? ' ' + cls : '') + '">' + cols.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>'; }
+  function picker(el, items, value, onPick) {
+    var cur = items.filter(function (x) { return !x.grp && x.v === value; })[0] || items.filter(function (x) { return !x.grp; })[0];
+    el.innerHTML = '<button type="button" aria-haspopup="listbox" aria-label="' + el.dataset.label + '">' + cur.html + '</button><ul role="listbox" hidden>' +
+      items.map(function (x, i) { return x.grp ? '<li class="grp" role="presentation">' + x.grp + '</li>' : '<li role="option" data-i="' + i + '"' + (x === cur ? ' class="sel" aria-selected="true"' : '') + '>' + x.html + '</li>'; }).join('') + '</ul>';
+    var btn = el.firstChild, ul = el.lastChild, opts = ul.querySelectorAll('li[data-i]'), act = -1;
+    function close() { ul.hidden = true; document.removeEventListener('mousedown', outside, true); }
+    function outside(e) { if (!el.contains(e.target)) close(); }
+    function mark(k) { if (act >= 0) opts[act].classList.remove('act'); act = k; if (k >= 0) { opts[k].classList.add('act'); opts[k].scrollIntoView({ block: 'nearest' }); } }
+    function open() {
+      Array.prototype.forEach.call(document.querySelectorAll('.cpick ul'), function (u) { u.hidden = true; });
+      ul.hidden = false; document.addEventListener('mousedown', outside, true);
+      mark(Array.prototype.indexOf.call(opts, ul.querySelector('li.sel')));
+    }
+    function pick(li) { close(); onPick(items[+li.dataset.i].v); }
+    btn.onclick = function () { if (ul.hidden) open(); else close(); };
+    ul.onclick = function (e) { var li = e.target.closest('li[data-i]'); if (li) pick(li); };
+    el.onkeydown = function (e) {
+      if (e.key === 'Escape') { if (!ul.hidden) { close(); btn.focus(); e.stopPropagation(); e.preventDefault(); } return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); e.stopPropagation();
+        if (ul.hidden) { open(); return; }
+        mark(Math.max(0, Math.min(opts.length - 1, act + (e.key === 'ArrowDown' ? 1 : -1))));
+      } else if ((e.key === 'Enter' || e.key === ' ') && !ul.hidden && act >= 0) { e.preventDefault(); pick(opts[act]); }
+    };
+  }
+  function renderColours() {
+    var bar = $('v-colours');
+    if (!fontsActive() || !AC) { bar.hidden = true; return; }
+    bar.hidden = false;
+    var c = currentColours(), own = ownColours(), k, match = -1;
+    var ownA = [own.accent, own.deep], ownP = [own.bg, own.alt, own.ink];
+    function accCols(key) { return key ? [AC.accents[key][1], AC.accents[key][2]] : ownA; }
+    function pageCols(key) { var p = AC.pages[key]; return key ? [p[1], p[2], p[3]] : ownP; }
+    cCombos.forEach(function (x, i) { if (match < 0 && x.a === c.a && x.p === c.p) match = i; });
+    var palItems = cCombos.map(function (x, i) {
+      var P = x.p ? AC.pages[x.p] : null, A = x.a ? AC.accents[x.a] : null;
+      return { v: String(i), html: swatch([P ? P[1] : own.bg, A ? A[1] : own.accent, A ? A[2] : own.deep], 'page') + x.n };
+    });
+    if (match < 0) palItems.push({ v: 'custom', html: swatch([c.p ? AC.pages[c.p][1] : own.bg].concat(accCols(c.a)), 'page') + 'Custom' });
+    picker($('c-combo'), palItems, match >= 0 ? String(match) : 'custom', function (v) { if (v !== 'custom') setColours(cCombos[+v]); });
+    var accItems = [{ v: '', html: swatch(ownA) + 'As designed' }];
+    for (k in AC.accents) accItems.push({ v: k, html: swatch(accCols(k)) + AC.accents[k][0] });
+    picker($('c-accent'), accItems, c.a, function (v) { setColours({ a: v, p: currentColours().p }); });
+    var pageItems = [{ v: '', html: swatch(ownP, 'page') + 'As designed' }];
+    for (k in AC.pages) pageItems.push({ v: k, html: swatch(pageCols(k), 'page') + AC.pages[k][0] });
+    picker($('c-page'), pageItems, c.p, function (v) { setColours({ a: currentColours().a, p: v }); });
+    $('c-reset').disabled = !c.a && !c.p;
+  }
+  function setColours(c) {
+    var k = key(state.series, state.n);
+    if (!c.a && !c.p) delete colSel[k]; else colSel[k] = { a: c.a || '', p: c.p || '' };
+    saveColours(); renderColours(); sendColours();
+  }
+  $('c-reset').onclick = function () { setColours({ a: '', p: '' }); };
+  $('frame').addEventListener('load', sendColours);
+
+  /* ---- routing: #/series  or  #/series/n ---- */
+  function route() {
+    var parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+    var sid = parts[0], n = parseInt(parts[1], 10);
+    if (sid !== '★' && !byId[sid]) sid = CAT[0].id;
+    state.series = sid;
+    if (sid !== '★' && n >= 1 && n <= byId[sid].variants.length) {
+      state.n = n; document.body.classList.add('viewing'); renderViewer();
+    } else {
+      document.body.classList.remove('viewing'); document.title = 'Arrow Research · Design variants'; renderGrid();
+      $('grid-view').scrollTop = 0;
+    }
+    renderSide();
+  }
+  window.addEventListener('hashchange', route);
+  // keys pressed inside the previewed page are forwarded here
+  window.addEventListener('message', function (e) {
+    var k = e.data && e.data.arrowKey; if (!k || !document.body.classList.contains('viewing')) return;
+    if (k === 'ArrowRight') step(1); else if (k === 'ArrowLeft') step(-1); else if (k === 'Escape') $('v-back').click(); else if (k === 's' || k === 'S') $('v-star').click();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'SELECT') return;
+    if (!document.body.classList.contains('viewing')) return;
+    if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'Escape') $('v-back').click();
+    else if (e.key === 's' || e.key === 'S') $('v-star').click();
+    else return;
+    e.preventDefault();
+  });
+  route();
+})();
+</script>
+</body>
+</html>
