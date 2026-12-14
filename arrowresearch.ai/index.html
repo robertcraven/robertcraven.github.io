@@ -106,7 +106,20 @@
     .side-foot { display: none; }
     .grid-view { padding: 18px 16px 40px; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+    /* phones, viewing a design: give the screen to the design (2026-12-14) */
+    body.viewing { grid-template-rows: minmax(0, 1fr); }
+    body.viewing .side { display: none; }
+    body.viewing .seg, body.viewing #v-open { display: none; }
+    body.viewing #v-opts { display: inline-flex; }
+    body.viewing:not(.opts-open) #v-fonts, body.viewing:not(.opts-open) #v-colours { display: none !important; }
+    body.viewing.opts-open #v-opts { background: var(--ink); color: #fff; border-color: var(--ink); }
+    body.viewing .bar { gap: 6px 8px; padding: 8px 10px; }
+    body.viewing .where { display: none; }
+    body.viewing #v-select { flex: 1; min-width: 0; max-width: none; }
+    body.viewing .stage.w-1280, body.viewing .stage.w-390 { padding: 0; }
+    body.viewing .stage iframe { width: 100% !important; border-radius: 0 !important; box-shadow: none !important; }
   }
+  #v-opts { display: none; }
 .sw-code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; opacity: .75; }
 .sw-near { opacity: .7; }
 </style>
@@ -137,6 +150,7 @@
       <select id="v-select" aria-label="Choose variant"></select>
       <button class="btn icon" id="v-next" title="Next (→)">&rsaquo;</button>
       <button class="star" id="v-star" title="Star this variant (S)">&#9733;</button>
+      <button class="btn" id="v-opts" type="button" aria-expanded="false">Fonts &amp; colours</button>
       <span class="spacer"></span>
       <div class="seg" role="group" aria-label="Preview width">
         <button data-w="full" aria-pressed="true">Full</button>
@@ -338,6 +352,8 @@
   });
   $('f-reset').onclick = function () { setFonts(combos[0]); };
   $('frame').addEventListener('load', sendFonts);
+  // phones: fonts and colours fold away behind one button
+  $('v-opts').onclick = function () { var on = !document.body.classList.contains('opts-open'); document.body.classList.toggle('opts-open', on); this.setAttribute('aria-expanded', on ? 'true' : 'false'); };
 
 
   /* ---- colours (Main series only) ---- */
