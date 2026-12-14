@@ -186,8 +186,10 @@
     function show(i) {
       at = (i + people.length) % people.length;
       var p = people[at], img = p.querySelector('img');
-      dlg.querySelector('.pf-img').src = img.src; dlg.querySelector('.pf-img').alt = img.alt;
-      dlg.querySelector('.pf-img').style.objectPosition = img.getAttribute('data-pf-crop') || ''; // per-person crop of the pop-up photo band (phones)
+      // phones use a wider version of the photo (background extended, face smaller); laptops use the original
+      var pfi = dlg.querySelector('.pf-img'), wide = img.getAttribute('data-pf-src'), phone = window.innerWidth < 900;
+      pfi.src = (phone && wide) ? wide : img.src; pfi.alt = img.alt;
+      pfi.style.objectPosition = (phone && wide) ? '50% 35%' : '';
       dlg.querySelector('.pf-name').textContent = p.querySelector('h3').textContent;
       dlg.querySelector('.pf-role').textContent = p.querySelector('.role').textContent;
       dlg.querySelector('.pf-bio').innerHTML = p.querySelector('.bio').innerHTML;
