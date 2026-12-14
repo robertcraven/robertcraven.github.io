@@ -188,7 +188,16 @@
       var p = people[at], img = p.querySelector('img');
       // phones use a wider version of the photo (background extended, face smaller); laptops use the original
       var pfi = dlg.querySelector('.pf-img'), wide = img.getAttribute('data-pf-src'), phone = window.innerWidth < 900;
-      pfi.src = (phone && wide) ? wide : img.src; pfi.alt = img.alt;
+      // show the band empty (stone) until this person's photo has loaded, then fade it in; never the previous person's photo
+      var want = (phone && wide) ? wide : img.getAttribute('src');
+      if (pfi.dataset.want !== want) {
+        pfi.dataset.want = want;
+        pfi.classList.add('pf-loading');
+        pfi.onload = pfi.onerror = function () { if (pfi.dataset.want === want) pfi.classList.remove('pf-loading'); };
+        pfi.src = want;
+        if (pfi.complete && pfi.naturalWidth) pfi.classList.remove('pf-loading');
+      }
+      pfi.alt = img.alt;
       pfi.style.objectPosition = (phone && wide) ? '50% 35%' : '';
       dlg.querySelector('.pf-name').textContent = p.querySelector('h3').textContent;
       dlg.querySelector('.pf-role').textContent = p.querySelector('.role').textContent;
@@ -198,6 +207,17 @@
     people.forEach(function (p, i) {
       p.addEventListener('click', function () { show(i); if (!dlg.open) { fitPhonePopup(); dlg.showModal(); root.classList.add('pf-open'); } });
       p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } });
+    });
+    // phones: download the pop-up photos in the background once the page has loaded, so pop-ups open instantly
+    window.addEventListener('load', function () {
+      if (window.innerWidth >= 900) return;
+      setTimeout(function () {
+        window.pfPreloaded = people.map(function (p) {
+          var src = p.querySelector('img').getAttribute('data-pf-src');
+          if (!src) return null;
+          var im = new Image(); im.decoding = 'async'; im.src = src; return im;
+        });
+      }, 600);
     });
     // phones (option A): one pop-up size for everyone, from the screen height with the browser bars showing (svh), so it
     // looks the same whether or not the bars are visible; 16px clear above and below. The text area is fixed at what the

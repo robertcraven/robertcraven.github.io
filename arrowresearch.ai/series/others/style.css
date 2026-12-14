@@ -639,3 +639,9 @@ html:not([data-tagline]) .t-only { display: none !important; }
 @media (max-width: 899px) { .profile .pf-role { font-size: .9rem; } }
 /* Bio pop-up on laptops: photo shown whole (4:5 portraits at the pop-up's 560px height = 448px wide); was 330px, cropped */
 @media (min-width: 900px) { .pf-in { grid-template-columns: 448px minmax(0, 1fr); } .pf-img { width: 448px; } }
+
+/* bio pop-up photo: a plain stone band until the right photo has loaded, then a quick fade-in (engine.js) */
+.profile .pf-in { background: #cfc8be; }
+.profile .pf-text { background: var(--bg); }
+.pf-img { transition: opacity .18s ease; }
+.pf-img.pf-loading { opacity: 0; transition: none; }
