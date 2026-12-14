@@ -109,7 +109,9 @@
     /* phones, viewing a design: give the screen to the design (2026-12-14) */
     body.viewing { grid-template-rows: minmax(0, 1fr); }
     body.viewing .side { display: none; }
-    body.viewing .seg, body.viewing #v-open { display: none; }
+    body.viewing .seg { display: none; }
+    body.viewing #v-open .long { display: none; }
+    body.viewing #v-open { padding-left: .8em; padding-right: .8em; }
     body.viewing #v-opts { display: inline-flex; }
     body.viewing:not(.opts-open) #v-fonts, body.viewing:not(.opts-open) #v-colours { display: none !important; }
     body.viewing.opts-open #v-opts { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -157,7 +159,7 @@
         <button data-w="1280">Laptop</button>
         <button data-w="390">Phone</button>
       </div>
-      <a class="btn" id="v-open" target="_blank" rel="noopener">Open in new tab &nearr;</a>
+      <a class="btn" id="v-open" target="_blank" rel="noopener" title="Open in new tab"><span class="long">Open in new tab </span>&nearr;</a>
       <div class="fontbar" id="v-fonts" hidden>
         <span class="f-k">Fonts</span>
         <select id="f-combo" aria-label="Font combination"></select>
