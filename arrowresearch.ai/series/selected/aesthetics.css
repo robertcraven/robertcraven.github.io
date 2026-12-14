@@ -7,7 +7,7 @@
 /* ========== 2  Swiss poster: giant grotesk, black and one red ========== */
 [data-ae="poster"] .nav { border-bottom: 0; box-shadow: inset 0 -10px 0 var(--accent); }
 [data-ae="poster"] .nav-in { min-height: 78px; padding-bottom: 10px; }
-[data-ae="poster"] .hero h1 { font-size: clamp(3.4rem, 10.5vw, 9.6rem); line-height: .9; letter-spacing: -.055em; max-width: 9ch; }
+[data-ae="poster"] .hero h1 { font-size: clamp(3.4rem, 10.5vw, 9.6rem); line-height: 1.06; letter-spacing: -.042em; max-width: 10.5ch; } /* was .9 / -.055em / 9ch: letters and lines touched */
 [data-ae="poster"] .hero .tagline { font-size: 1.25rem; max-width: 26ch; color: var(--ink); }
 [data-ae="poster"] .sec-head h2 { font-size: clamp(2.6rem, 6vw, 5.4rem); letter-spacing: -.05em; line-height: .95; }
 [data-ae="poster"] .sec-head h2::after { content: ""; display: block; width: 1.1em; height: .14em; background: var(--accent); margin-top: .18em; }
@@ -34,6 +34,8 @@
 [data-ae="journal"] .hero h1 { margin-left: auto; margin-right: auto; font-size: clamp(2.4rem, 4.6vw, 3.8rem); font-style: italic; }
 [data-ae="journal"] .hero .tagline { margin-left: auto; margin-right: auto; font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 1.15rem; }
 [data-ae="journal"] .hero-actions { justify-content: center; }
+[data-ae="journal"] .hero .mark-big { width: clamp(72px, 7vw, 96px); margin: 0 auto; } /* bigger cascade (was 46px) */
+[data-ae="journal"] .hero-art { margin-bottom: 30px; }
 [data-ae="journal"] .sec-head { text-align: center; }
 [data-ae="journal"] .sec-head h2 { font-variant-caps: all-small-caps; letter-spacing: .14em; font-weight: 500; font-size: 1.7rem; }
 [data-ae="journal"] .sec-head h2::after { content: "\2042"; display: block; font-size: .9rem; color: var(--accent); letter-spacing: 0; margin-top: .2em; }
@@ -91,7 +93,7 @@
 [data-ae="bauhaus"] .hero { border-bottom: 14px solid var(--ink); }
 
 /* ========== 10  Hairline minimal: light, airy, quiet ========== */
-[data-ae="hairline"] { --sp: 112px; }
+[data-ae="hairline"] { --sp: 80px; } /* was 112px */
 [data-ae="hairline"] .hero h1 { font-weight: 400; letter-spacing: -.03em; font-size: clamp(2.4rem, 5vw, 4.4rem); }
 [data-ae="hairline"] .sec-head h2 { font-weight: 400; font-size: .82rem; text-transform: uppercase; letter-spacing: .22em; color: var(--muted); }
 [data-ae="hairline"] .sec-head h2::after { display: none; }
@@ -356,7 +358,36 @@
 /* 39: the marker sets its own colours */
 [data-ae="marker"] a:hover { color: var(--ink); text-decoration: underline; }
 /* 2: slightly looser tracking at phone sizes so the giant letters don't touch */
-@media (max-width: 640px) { [data-ae="poster"] .hero h1 { letter-spacing: -.035em; } }
+@media (max-width: 640px) { [data-ae="poster"] .hero h1 { letter-spacing: -.03em; } }
 
 /* 19 Oxford Blue (from Main): the tagline sits on the deep-blue hero band */
 [data-hero="band"] .hero .tagline { color: color-mix(in srgb, var(--on-band) 85%, transparent); }
+
+/* phoneart: keep the cascade on phones and tablets, beside the headline (heroes that would otherwise hide it) */
+@media (max-width: 999px) {
+  [data-phoneart] .hero-in { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  [data-phoneart] .hero-text { display: contents; }
+  [data-phoneart] .hero-art { display: block !important; grid-column: 1; grid-row: 1; order: 0; margin: 0; }
+  [data-phoneart] .hero .mark-big { display: block; width: clamp(54px, 15vw, 86px); height: auto; }
+  [data-phoneart] .hero h1 { grid-column: 2; grid-row: 1; margin: 0; }
+  [data-phoneart] .hero .tagline, [data-phoneart] .hero-actions { grid-column: 1 / -1; }
+  [data-phoneart] .hero .tagline { margin-top: 18px; }
+}
+
+/* phone menu button: a hamburger that turns into a cross when open */
+.nav-menu .nav-burger { position: relative; display: block; width: 22px; height: 16px; }
+.nav-menu .nav-burger i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform .2s, opacity .2s, top .2s; }
+.nav-menu .nav-burger i:nth-child(1) { top: 0; } .nav-menu .nav-burger i:nth-child(2) { top: 7px; } .nav-menu .nav-burger i:nth-child(3) { top: 14px; }
+.nav-menu[aria-expanded="true"] .nav-burger i:nth-child(1) { top: 7px; transform: rotate(45deg); }
+.nav-menu[aria-expanded="true"] .nav-burger i:nth-child(2) { opacity: 0; }
+.nav-menu[aria-expanded="true"] .nav-burger i:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+@media (max-width: 640px) {
+  [data-phonenav="menu"] .nav-menu { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--ink); margin-right: -10px; }
+  [data-phonenav="menu"] .nav-menu:hover, [data-phonenav="menu"] .nav-menu[aria-expanded="true"] { background: var(--alt); }
+}
+
+/* Hairline: the hero cascade is exactly as tall as the text beside it (headline top to buttons bottom) */
+@media (min-width: 1000px) {
+  [data-ae="hairline"][data-hero="markleft"] .hero-art { align-self: stretch; position: relative; display: block; }
+  [data-ae="hairline"][data-hero="markleft"] .hero .mark-big { position: absolute; top: 0; height: 100%; width: auto; right: 0; } /* sits at the right of its column, 56px from the text */
+}

@@ -216,7 +216,8 @@ window.PRESETS = {
     "Manrope",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Bauhaus",
@@ -287,7 +288,8 @@ window.PRESETS = {
     "Red Hat Text",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Colour field",
@@ -358,7 +360,8 @@ window.PRESETS = {
     "Familjen Grotesk",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Luxury",
@@ -430,7 +433,8 @@ window.PRESETS = {
     "Albert Sans",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Book",
@@ -644,7 +648,8 @@ window.PRESETS = {
     "Schibsted Grotesk",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Offset grid",
@@ -786,7 +791,8 @@ window.PRESETS = {
     "Space Grotesk",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Oxford Blue",
@@ -859,7 +865,8 @@ window.PRESETS = {
     "Inter",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  }
 ]
 };

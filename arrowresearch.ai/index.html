@@ -107,6 +107,8 @@
     .grid-view { padding: 18px 16px 40px; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
   }
+.sw-code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; opacity: .75; }
+.sw-near { opacity: .7; }
 </style>
 <script src="catalog.js"></script>
 </head>
@@ -354,6 +356,15 @@
   }
   /* small listbox with colour swatches (native selects can't show them) */
   function swatch(cols, cls) { return '<span class="sw' + (cls ? ' ' + cls : '') + '">' + cols.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>'; }
+  // close any open colour list when the person clicks into the design (the iframe takes focus, so this window blurs)
+  window.addEventListener('blur', function () {
+    setTimeout(function () {
+      if (document.activeElement && document.activeElement.tagName === 'IFRAME') {
+        Array.prototype.forEach.call(document.querySelectorAll('.cpick ul'), function (u) { u.hidden = true; });
+        Array.prototype.forEach.call(document.querySelectorAll('.cpick button[aria-expanded]'), function (b) { b.setAttribute('aria-expanded', 'false'); });
+      }
+    }, 0);
+  });
   function picker(el, items, value, onPick) {
     var cur = items.filter(function (x) { return !x.grp && x.v === value; })[0] || items.filter(function (x) { return !x.grp; })[0];
     el.innerHTML = '<button type="button" aria-haspopup="listbox" aria-label="' + el.dataset.label + '">' + cur.html + '</button><ul role="listbox" hidden>' +
@@ -385,20 +396,32 @@
     bar.hidden = false;
     var c = currentColours(), own = ownColours(), k, match = -1;
     var ownA = [own.accent, own.deep], ownP = [own.bg, own.alt, own.ink];
+    // name the design's own colours: the matching named option if there is one, otherwise the code and the nearest name
+    function rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+    function dist(a, b) { a = rgb(a); b = rgb(b); return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2)); }
+    function nameOf(hex, table, idx) {
+      var best = null, bd = 1e9, k, d;
+      for (k in table) { d = dist(hex, table[k][idx]); if (d < bd) { bd = d; best = table[k][0]; } }
+      return { name: best, exact: bd < 1, hex: hex.toLowerCase() };
+    }
+    function label(n) { return n.exact ? n.name + ' <span class="sw-code">' + n.hex + '</span>' : '<span class="sw-code">' + n.hex + '</span> <span class="sw-near">(near ' + n.name + ')</span>'; }
+    var accName = nameOf(own.accent, AC.accents, 1), pageName = nameOf(own.bg, AC.pages, 1);
+    var designedA = 'As designed: ' + label(accName), designedP = 'As designed: ' + label(pageName);
+    var designedC = 'As designed: ' + (accName.exact ? accName.name : accName.hex) + ' on ' + (pageName.exact ? pageName.name.split(',')[0].toLowerCase() : pageName.hex);
     function accCols(key) { return key ? [AC.accents[key][1], AC.accents[key][2]] : ownA; }
     function pageCols(key) { var p = AC.pages[key]; return key ? [p[1], p[2], p[3]] : ownP; }
     cCombos.forEach(function (x, i) { if (match < 0 && x.a === c.a && x.p === c.p) match = i; });
     var palItems = cCombos.map(function (x, i) {
       var P = x.p ? AC.pages[x.p] : null, A = x.a ? AC.accents[x.a] : null;
-      return { v: String(i), html: swatch([P ? P[1] : own.bg, A ? A[1] : own.accent, A ? A[2] : own.deep], 'page') + x.n };
+      return { v: String(i), html: swatch([P ? P[1] : own.bg, A ? A[1] : own.accent, A ? A[2] : own.deep], 'page') + (i === 0 ? designedC : x.n + ' <span class="sw-code">' + A[1] + ' / ' + P[1] + '</span>') };
     });
     if (match < 0) palItems.push({ v: 'custom', html: swatch([c.p ? AC.pages[c.p][1] : own.bg].concat(accCols(c.a)), 'page') + 'Custom' });
     picker($('c-combo'), palItems, match >= 0 ? String(match) : 'custom', function (v) { if (v !== 'custom') setColours(cCombos[+v]); });
-    var accItems = [{ v: '', html: swatch(ownA) + 'As designed' }];
-    for (k in AC.accents) accItems.push({ v: k, html: swatch(accCols(k)) + AC.accents[k][0] });
+    var accItems = [{ v: '', html: swatch(ownA) + designedA }];
+    for (k in AC.accents) accItems.push({ v: k, html: swatch(accCols(k)) + AC.accents[k][0] + ' <span class="sw-code">' + AC.accents[k][1] + '</span>' });
     picker($('c-accent'), accItems, c.a, function (v) { setColours({ a: v, p: currentColours().p }); });
-    var pageItems = [{ v: '', html: swatch(ownP, 'page') + 'As designed' }];
-    for (k in AC.pages) pageItems.push({ v: k, html: swatch(pageCols(k), 'page') + AC.pages[k][0] });
+    var pageItems = [{ v: '', html: swatch(ownP, 'page') + designedP }];
+    for (k in AC.pages) pageItems.push({ v: k, html: swatch(pageCols(k), 'page') + AC.pages[k][0] + ' <span class="sw-code">' + AC.pages[k][1] + '</span>' });
     picker($('c-page'), pageItems, c.p, function (v) { setColours({ a: currentColours().a, p: v }); });
     $('c-reset').disabled = !c.a && !c.p;
   }

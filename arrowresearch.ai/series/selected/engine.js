@@ -327,7 +327,6 @@
         root.classList.toggle('nav-open', open);
         navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         navBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-        navBtn.textContent = open ? 'Close' : 'Menu';
       };
       navBtn.addEventListener('click', function () { setNav(!root.classList.contains('nav-open')); });
       Array.prototype.forEach.call(navBar.querySelectorAll('nav a'), function (a) { a.addEventListener('click', function () { setNav(false); }); });

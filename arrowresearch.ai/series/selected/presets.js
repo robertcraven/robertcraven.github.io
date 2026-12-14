@@ -43,6 +43,7 @@ window.PRESETS = {
   "tagline": "1",
   "phonenav": "menu",
   "areasb": "1",
+  "phoneart": "1",
   "fs": [
    [
     "Season Mix + Geist (live site)",
@@ -223,7 +224,8 @@ window.PRESETS = {
     "Onest",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Stamp",
@@ -296,7 +298,8 @@ window.PRESETS = {
     "Familjen Grotesk",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Institutional",
@@ -367,7 +370,8 @@ window.PRESETS = {
     "Source Sans 3",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Slab",
@@ -438,7 +442,8 @@ window.PRESETS = {
     "Fira Sans",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  },
  {
   "n": "Hairline",
@@ -460,7 +465,7 @@ window.PRESETS = {
    "areaw": "500"
   },
   "nav": "centre",
-  "hero": "type",
+  "hero": "markleft",
   "layout": "stack",
   "head": "plain",
   "about": "cols",
@@ -508,7 +513,8 @@ window.PRESETS = {
     "Instrument Sans",
     ""
    ]
-  ]
+  ],
+  "phoneart": "1"
  }
 ]
 };
