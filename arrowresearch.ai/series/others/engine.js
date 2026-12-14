@@ -187,15 +187,50 @@
       at = (i + people.length) % people.length;
       var p = people[at], img = p.querySelector('img');
       dlg.querySelector('.pf-img').src = img.src; dlg.querySelector('.pf-img').alt = img.alt;
+      dlg.querySelector('.pf-img').style.objectPosition = img.getAttribute('data-pf-crop') || ''; // per-person crop of the pop-up photo band (phones)
       dlg.querySelector('.pf-name').textContent = p.querySelector('h3').textContent;
       dlg.querySelector('.pf-role').textContent = p.querySelector('.role').textContent;
       dlg.querySelector('.pf-bio').innerHTML = p.querySelector('.bio').innerHTML;
       var pl = p.querySelector('.p-links'); dlg.querySelector('.pf-links').innerHTML = pl ? pl.innerHTML : '';
     }
     people.forEach(function (p, i) {
-      p.addEventListener('click', function () { show(i); if (!dlg.open) { dlg.showModal(); root.classList.add('pf-open'); } });
+      p.addEventListener('click', function () { show(i); if (!dlg.open) { fitPhonePopup(); dlg.showModal(); root.classList.add('pf-open'); } });
       p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } });
     });
+    // phones (option A): one pop-up height for everyone, just enough for the longest bio at this width;
+    // the pop-up stays full height and the photo band fills the space the text doesn't need
+    function fitPhonePopup() {
+      if (window.innerWidth >= 900) { dlg.style.removeProperty('--pf-h'); dlg.style.removeProperty('--pf-photo'); return; }
+      var vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight), cap = vh - 96;
+      function measure(compact) {
+      var box = document.createElement('div');
+      box.className = 'profile' + (compact ? ' pf-compact' : ''); box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:fixed;left:-9999px;top:0;display:block;visibility:hidden;height:auto;max-height:none;box-shadow:none';
+      box.innerHTML = '<div class="pf-in" style="grid-template-rows:0 auto"><div class="pf-text"><h3 class="pf-name"></h3><p class="pf-role"></p><div class="pf-bio" style="overflow:visible;flex:none"></div><div class="pf-nav"><button type="button">x</button></div></div></div>';
+      box.style.width = Math.min(560, window.innerWidth - 28) + 'px';
+      document.body.appendChild(box);
+      var t = box.querySelector('.pf-text'), need = 0;
+      people.forEach(function (p) {
+        box.querySelector('.pf-name').textContent = p.querySelector('h3').textContent;
+        box.querySelector('.pf-role').textContent = p.querySelector('.role').textContent;
+        box.querySelector('.pf-bio').innerHTML = p.querySelector('.bio').innerHTML;
+        need = Math.max(need, t.getBoundingClientRect().height);
+      });
+      document.body.removeChild(box);
+      return need;
+      }
+      // the pop-up keeps its full height (as tall as the screen allows, up to 600px); the photo band takes whatever
+      // the longest bio doesn't need. Normal text if that leaves at least 140px of photo, otherwise slightly smaller text.
+      var H = Math.floor(Math.min(600, cap));
+      var need = measure(false), compact = H - need - 8 < 140;
+      if (compact) need = measure(true);
+      need += 8; // a little slack for rounding
+      dlg.classList.toggle('pf-compact', compact);
+      var photo = Math.max(compact ? 110 : 140, Math.floor(H - need));
+      dlg.style.setProperty('--pf-photo', photo + 'px');
+      dlg.style.setProperty('--pf-h', H + 'px');
+    }
+    window.addEventListener('resize', function () { if (dlg.open) fitPhonePopup(); });
     dlg.querySelector('.pf-close').onclick = function () { dlg.close(); };
     dlg.querySelector('.pf-prev').onclick = function () { show(at - 1); };
     dlg.querySelector('.pf-next').onclick = function () { show(at + 1); };
