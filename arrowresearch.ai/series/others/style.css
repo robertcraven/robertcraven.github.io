@@ -604,13 +604,18 @@ html:not([data-tagline]) .t-only { display: none !important; }
   [data-phonenav="menu"].nav-open .nav nav a:hover { color: var(--accent); }
 }
 
-/* Bio pop-up on phones and tablets (2026-12-14, option A): a fixed photo band across the top (the same for everyone),
-   name, role and bio below, no scrolling. engine.js sizes the pop-up to the longest bio at the current width
-   (--pf-h), and only shrinks the photo (--pf-photo) if the screen is too short for that. */
+/* Bio pop-up on phones and tablets (2026-12-14, option A): photo band across the top, name, role and bio below, no scrolling.
+   engine.js sets one pop-up height for everyone from the screen height with the browser bars showing (svh), 16px clear
+   above and below, so it looks the same with or without the bars (--pf-h); the text area is fixed at what the longest
+   bio needs (--pf-text) and the photo band takes the rest. */
 @media (max-width: 899px) {
-  .profile { width: min(560px, calc(100vw - 28px)); height: var(--pf-h, min(600px, calc(100vh - 150px))); max-height: calc(100vh - 96px); max-height: calc(100svh - 96px); }
-  .pf-in { display: grid; grid-template-columns: 1fr; grid-template-rows: var(--pf-photo, 220px) minmax(0, 1fr); column-gap: 0; padding: 0; }
+  .profile { width: min(560px, calc(100vw - 28px)); height: var(--pf-h, min(720px, calc(100vh - 120px))); max-height: calc(100vh - 32px); max-height: calc(100svh - 32px); }
+  /* the text area is fixed (just enough for the longest bio, set by engine.js as --pf-text); the photo takes the rest */
+  .pf-in { display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) var(--pf-text, auto); column-gap: 0; padding: 0; }
   .pf-img { grid-row: 1; width: 100%; height: 100%; max-height: none; border-radius: 0; object-position: 50% 20%; }
+  /* when the photo band is taller than the photo (3:2), fill it, anchored at the bottom so the chin and shoulders always
+     show; the photo is scaled to the band's height and only the sides are trimmed (set by engine.js) */
+  .profile.pf-tall .pf-img { object-fit: cover; object-position: 50% 100% !important; }
   .pf-text { display: flex; flex-direction: column; grid-row: 2; height: auto; min-height: 0; padding: 16px 20px 10px; }
   .profile .pf-in .pf-name { font-size: 1.35rem; margin: 0 0 .15em; }
   .profile .pf-in .pf-role { margin: 0 0 .7em; }

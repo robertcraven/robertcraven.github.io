@@ -199,11 +199,18 @@
       p.addEventListener('click', function () { show(i); if (!dlg.open) { fitPhonePopup(); dlg.showModal(); root.classList.add('pf-open'); } });
       p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } });
     });
-    // phones (option A): one pop-up height for everyone, just enough for the longest bio at this width;
-    // the pop-up stays full height and the photo band fills the space the text doesn't need
+    // phones (option A): one pop-up size for everyone, from the screen height with the browser bars showing (svh), so it
+    // looks the same whether or not the bars are visible; 16px clear above and below. The text area is fixed at what the
+    // longest bio needs (--pf-text); the photo band takes the rest, so the photo can never squeeze the text.
+    function smallViewportHeight() {
+      var p = document.createElement('div');
+      p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(p); var hh = p.getBoundingClientRect().height; document.body.removeChild(p);
+      return hh || window.innerHeight;
+    }
     function fitPhonePopup() {
-      if (window.innerWidth >= 900) { dlg.style.removeProperty('--pf-h'); dlg.style.removeProperty('--pf-photo'); return; }
-      var vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight), cap = vh - 96;
+      if (window.innerWidth >= 900) { dlg.style.removeProperty('--pf-h'); dlg.style.removeProperty('--pf-text'); dlg.classList.remove('pf-compact', 'pf-tall'); return; }
+      var H = Math.floor(Math.min(720, smallViewportHeight() - 32));
       function measure(compact) {
       var box = document.createElement('div');
       box.className = 'profile' + (compact ? ' pf-compact' : ''); box.setAttribute('aria-hidden', 'true');
@@ -221,18 +228,19 @@
       document.body.removeChild(box);
       return need;
       }
-      // the pop-up keeps its full height (as tall as the screen allows, up to 600px); the photo band takes whatever
-      // the longest bio doesn't need. Normal text if that leaves at least 140px of photo, otherwise slightly smaller text.
-      var H = Math.floor(Math.min(600, cap));
-      var need = measure(false), compact = H - need - 8 < 140;
-      if (compact) need = measure(true);
-      need += 8; // a little slack for rounding
+      // normal text if that leaves at least 140px of photo, otherwise slightly smaller text
+      var need = measure(false) + 8, compact = H - need < 140;
+      if (compact) need = measure(true) + 8;
       dlg.classList.toggle('pf-compact', compact);
-      var photo = Math.max(compact ? 110 : 140, Math.floor(H - need));
-      dlg.style.setProperty('--pf-photo', photo + 'px');
       dlg.style.setProperty('--pf-h', H + 'px');
+      dlg.style.setProperty('--pf-text', Math.ceil(need) + 'px');
+      // the wide phone photos are 3:2; if the band is proportionally taller, don't zoom in (faces would grow): see .pf-tall
+      var bandW = Math.min(560, window.innerWidth - 28), bandH = H - Math.ceil(need);
+      dlg.classList.toggle('pf-tall', bandH > bandW / 1.5);
     }
-    window.addEventListener('resize', function () { if (dlg.open) fitPhonePopup(); });
+    // recompute only when the width changes (rotation), not when the browser bars come and go
+    var pfW = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth !== pfW) { pfW = window.innerWidth; if (dlg.open) fitPhonePopup(); } });
     dlg.querySelector('.pf-close').onclick = function () { dlg.close(); };
     dlg.querySelector('.pf-prev').onclick = function () { show(at - 1); };
     dlg.querySelector('.pf-next').onclick = function () { show(at + 1); };
