@@ -1,0 +1,65 @@
+Edit the text after each label, or between the === lines. Keep the labels and === lines.
+Then ask Claude to update the website from texts/. Separate paragraphs with a blank line.
+
+Section heading: Team
+Order on the site: Rhys first, then by surname. Line format: === Name | Role ===
+
+=== Dr Francis Rhys Ward | Director ===
+
+Rhys is Arrow’s Director and founder. He is most excited about alignment science, model organism research, and technical governance that reduces public uncertainty.
+
+He started working on AGI risk in 2019, has worked at Redwood Research, LawZero, UK AISI, GovAI, and CLR. Rhys did his PhD in AI deception at Imperial College London.
+
+=== Jason Brown | Member of Technical Staff ===
+
+Jason works on reinforcement learning and alignment, exploration hacking, and measuring the research capabilities of AI agents.
+
+He mentors on Cambridge’s MARS programme, and co-taught at Meridian on language models and agentic systems. Jason has an MEng from Cambridge, where he’s also writing up his PhD.
+
+=== Titus Buckworth | Member of Technical Staff ===
+
+Titus works on evaluations of risk-relevant capabilities for loss of control and recursive self-improvement, while completing a PhD in alignment science at Imperial.
+
+He left a six-year career in finance for AI safety in 2021, having worked at CQS Management, Exodus Point and Epic Games, and was most recently a MATS Fellow.
+
+=== Dr Paul Colognese | Member of Technical Staff ===
+
+Paul works on the science of AI character and motivations. He previously built AI sabotage evaluations for Anthropic, and worked on AI control and threat modelling with UK AISI.
+
+Paul is the AI alignment lead at the Center for the Study of Apparent Selves, and holds a PhD in mathematics from the University of Warwick.
+
+=== Dr Rob Craven | Chief Operating Officer ===
+
+Rob has a degree in philosophy from Cambridge, an MSc and PhD in logic and AI from Imperial, and a research master’s in philosophy from Birkbeck. Most recently, he ran postgraduate CS degrees at Imperial.
+
+Rob’s research includes work on logics of action and norms, and the philosophy of mind.
+
+=== Korbinian Friedl | Member of Technical Staff ===
+
+Korbinian works on philosophy and AI safety, while he’s on leave from a philosophy PhD at LSE on formal epistemology and prediction markets.
+
+He has degrees in mathematics and in philosophy, an MSc in AI from Imperial, an MA in logic and philosophy from LMU, and was a visiting student in maths and philosophy at UC Berkeley.
+
+=== Dr Alex Jackson | Member of Technical Staff ===
+
+Alex works on capability evaluations, including measuring agent capabilities on open-ended AI R&D tasks.
+
+He was a PhD student on AI safety at KCL, focusing on the maths of moral reasoning in AI. He then co-founded Deducto, an ARIA-funded startup working on large-scale logical formalisation and AI, before joining Arrow to work on AI safety.
+
+=== Louis Makower | Member of Technical Staff ===
+
+Louis works on reward hacking and other alignment evaluations, and is particularly interested in models’ eval awareness. He previously worked on sabotage evaluations and AI control.
+
+He is completing a PhD in robotics at Imperial College London, and has an MEng from Oxford, an MSc in AI from Imperial and experience at a computer vision startup.
+
+=== Rory Švarc | Member of Technical Staff ===
+
+Rory works on AI alignment and ethics: the competing technical priorities that sit under the label ‘AI alignment’, and the conditions under which AI systems assist, hinder or deplete human agency.
+
+Rory was a graduate student in philosophy at the University of Cambridge, before joining Arrow to work on the conceptual underpinnings of AI safety.
+
+=== Dr Lennie Wells | Member of Technical Staff ===
+
+Lennie works on AI control and scalable oversight, including AI debate, sandbagging detection and LLM self-recognition. He recently completed a PhD in statistics and machine learning at Cambridge.
+
+He was a MATS scholar with Shi Feng and Jacob Pfau, mentors on Cambridge’s MARS programme with Geodesic Research, and co-taught at Meridian on language models and agentic systems.

@@ -274,9 +274,17 @@
       var items = Array.prototype.slice.call(list.children), LIMIT = 8, active = 'All';
       var order = ['All'], counts = { All: items.length };
       Array.prototype.forEach.call(document.querySelectorAll('.areas li[data-tag]'), function (a) { var t = a.dataset.tag; if (order.indexOf(t) < 0) { order.push(t); counts[t] = 0; } });
-      items.forEach(function (li) { var c = li.querySelector('.cat'), t = c ? c.textContent.trim() : ''; li.dataset.tag = t; if (t in counts) counts[t]++; });
+      // research areas merged into the Research section (data-resmerge): the tabs and item labels use each area's full
+      // title, and the selected area's description appears under the tabs; the separate Research areas section is hidden
+      var merge = root.hasAttribute('data-resmerge'), title = { All: 'All' }, desc = {};
+      Array.prototype.forEach.call(document.querySelectorAll('.areas li[data-tag]'), function (a) {
+        title[a.dataset.tag] = a.querySelector('h3').textContent.trim(); desc[a.dataset.tag] = a.querySelector('p').textContent.trim();
+      });
+      items.forEach(function (li) { var c = li.querySelector('.cat'), t = c ? c.textContent.trim() : ''; li.dataset.tag = t; if (t in counts) counts[t]++; if (merge && c && title[t]) c.textContent = title[t]; });
       order = order.filter(function (t) { return counts[t] > 0; });
-      bar.innerHTML = order.map(function (t) { return '<button type="button" data-f="' + t + '" aria-pressed="' + (t === 'All') + '">' + t + '<span class="n">' + counts[t] + '</span></button>'; }).join('');
+      bar.innerHTML = order.map(function (t) { return '<button type="button" data-f="' + t + '" aria-pressed="' + (t === 'All') + '">' + (merge ? title[t] : t) + '<span class="n">' + counts[t] + '</span></button>'; }).join('');
+      var areaDesc = document.createElement('p'); areaDesc.className = 'pub-area-desc'; areaDesc.hidden = true;
+      bar.parentNode.insertBefore(areaDesc, bar.nextSibling);
       var more = document.createElement('p'); more.className = 'pub-more v2-only';
       more.innerHTML = '<button type="button" class="button">Show all ' + items.length + ' research items</button>';
       list.parentNode.insertBefore(more, list.nextSibling);
@@ -289,6 +297,7 @@
           if (!out) shown++;
         });
         Array.prototype.forEach.call(bar.children, function (b) { b.setAttribute('aria-pressed', b.dataset.f === active); });
+        areaDesc.textContent = merge && active !== 'All' ? (desc[active] || '') : ''; areaDesc.hidden = !areaDesc.textContent;
         more.hidden = active !== 'All' || list.classList.contains('show-all') || items.length <= LIMIT;
       }
       bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { active = b.dataset.f; render(); } });

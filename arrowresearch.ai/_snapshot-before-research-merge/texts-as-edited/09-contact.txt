@@ -1,0 +1,16 @@
+Edit the text after each label, or between the === lines. Keep the labels and === lines.
+Then ask Claude to update the website from texts/. Separate paragraphs with a blank line.
+
+Headline: Let’s work together / on AI safety.   (' / ' marks the line break)
+
+Paragraph: If you’re at an AI company, a safety institute or a research group and want to discuss our results or methods, we’d like to hear from you.
+
+=== General enquiries ===
+admin@arrowresearch.ai: mailto:admin@arrowresearch.ai
+
+=== Careers ===
+See open roles →: #careers
+
+=== Follow ===
+LinkedIn: https://www.linkedin.com/company/arrow-research
+X / Twitter: https://x.com/arrowresearch

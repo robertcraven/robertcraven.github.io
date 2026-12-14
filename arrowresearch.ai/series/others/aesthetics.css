@@ -391,3 +391,6 @@
   [data-ae="hairline"][data-hero="markleft"] .hero-art { align-self: stretch; position: relative; display: block; }
   [data-ae="hairline"][data-hero="markleft"] .hero .mark-big { position: absolute; top: 0; height: 100%; width: auto; right: 0; } /* sits at the right of its column, 56px from the text */
 }
+
+/* research-area icons: designs whose accent is too pale for thin lines use the ink colour */
+[data-ae="shadow"] .areas h3 .area-ico { color: var(--ink); }

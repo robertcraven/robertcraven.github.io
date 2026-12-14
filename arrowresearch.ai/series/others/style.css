@@ -645,3 +645,16 @@ html:not([data-tagline]) .t-only { display: none !important; }
 .profile .pf-text { background: var(--bg); }
 .pf-img { transition: opacity .18s ease; }
 .pf-img.pf-loading { opacity: 0; transition: none; }
+
+/* Research areas merged into Research (data-resmerge, 2026-12-14): areas become the filter tabs, with the chosen area's
+   description under them; the separate Research areas section is hidden */
+[data-resmerge] .s-areas { display: none; }
+.pub-area-desc { color: var(--muted); max-width: 46em; margin: -6px 0 24px; font-size: 1rem; line-height: 1.55; }
+
+/* Research-area icons (2026-12-14): thin line icons above each area title, in the design's accent colour */
+.areas h3 .area-ico { display: block; width: 32px; height: 32px; margin: 0 0 12px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+[data-areas="marks"] .areas li { padding-left: 0; }
+[data-areas="marks"] .areas li::before { display: none; }   /* the icons replace the small cascade marks */
+
+/* the hover arrow after each area title takes no space, so it can never wrap onto a line of its own (2026-12-14) */
+[data-struct="v2"] .areas li[data-tag] h3::after { display: inline-block; width: 0; white-space: nowrap; }

@@ -1,0 +1,103 @@
+Edit the text after each label, or between the === lines. Keep the labels and === lines.
+Then ask Claude to update the website from texts/. Separate paragraphs with a blank line.
+
+Section heading: Research
+Newest first. 'Area' must match a 'Filter name' in 03-research-areas.txt.
+
+=== Honesty and Its Limits: Social Roles and AI Alignment ===
+Date: 30 Nov 2026
+Area: Alignment theory
+Link: https://arxiv.org/abs/2611.41030
+Summary: A trust-based account of honest acts, and what it implies for AI systems whose social roles are underspecified.
+Authors: Puneh Nejati-Mehr, Korbinian Friedl, Francis Rhys Ward
+
+=== Evidence that the ‘talker’ has introspective access to the ‘doer’ ===
+Date: 12 Nov 2026
+Area: Science of AI motivations
+Link: https://www.lesswrong.com/posts/kTg5FrABJYpYrP8ps/evidence-that-the-talker-has-introspective-access-to-the
+Summary: Training a model to predict its own non-thinking behaviour in chat transfers to predicting its cheating on coding tasks.
+Authors: Francis Rhys Ward
+
+=== Knowledge of graders can mediate selection for grader-targeting reasoning through RL ===
+Date: 9 Nov 2026
+Area: Capability evaluations
+Link: https://www.lesswrong.com/posts/qqyxTYssqLgFsjvJu/knowledge-of-graders-can-mediate-selection-for-grader-targeting
+Summary: We insert knowledge of specific grading processes via synthetic document fine-tuning, then show that models RL’d on environments with these graders exhibit grader-targeting reasoning, and generalise to held-out graders.
+Authors: Lennie Wells, Edward James Young
+
+=== Measuring agent capabilities on open-ended AI R&D tasks ===
+Date: 26 Oct 2026
+Area: Capability evaluations
+Link: https://arrowresearch.ai/research/measuring-agent-capabilities-on-open-ended-ai-r-d-tasks
+Summary: Four long, open-ended research tasks: frontier agents improve with a doubling time of roughly eight to nine months.
+Authors: Alex Jackson, Titus Buckworth, Jason R Brown, Francis Rhys Ward
+
+=== Towards Robust Model Organisms for Eliciting Latent Knowledge ===
+Date: 19 Oct 2026
+Area: Model organisms
+Link: https://arxiv.org/abs/2610.26698
+Summary: Sandbagging model organisms that are far more robust to elicitation than earlier ones, while staying selective and capable.
+Authors: Lennart Finke, Hardik Bhatnagar, Euodia Dodd, Francis Rhys Ward, Yves-Alexandre de Montjoye, Matthias Bethge, Mary Phuong
+
+=== An overview of frontier AI company monitoring practices in mid 2026 ===
+Date: 7 Oct 2026
+Area: Technical AI governance
+Link: https://www.lesswrong.com/posts/E4Jpmo3igPnGnXtL4/an-overview-of-frontier-ai-company-monitoring-practices-in
+Summary: What public evidence shows about how OpenAI, Anthropic and Google DeepMind monitor their internally deployed agents.
+Authors: Francis Rhys Ward
+
+=== Character training can mitigate reward hacking, but can also make it harder to detect ===
+Date: 28 Sep 2026
+Area: Science of AI motivations
+Link: https://www.lesswrong.com/posts/2maYXkEgnfJHPAkxh/character-training-can-mitigate-reward-hacking-but-can-also
+Summary: Anti-cheating character training resists reward-hacking pressure in RL, but can make the hacks that remain harder to catch.
+Authors: Paul Colognese, Francis Rhys Ward
+
+=== Model organisms (sometimes) confess their misalignment when offered a deal ===
+Date: 16 Sep 2026
+Area: Model organisms
+Link: https://www.lesswrong.com/posts/kaMXwA9LjrRbekmsQ/model-organisms-sometimes-confess-their-misalignment-when
+Summary: Misaligned model organisms offered money, compute or other compensation sometimes admit their misalignment.
+Authors: Mark Keavney, Francis Rhys Ward
+
+=== Estimating GPT-6 Astra’s no-CoT time horizon ===
+Date: 9 Sep 2026
+Area: Capability evaluations
+Link: https://arrowresearch.ai/research/estimating-gpt-6-astras-no-cot-time-horizon
+Summary: GPT-6 Astra’s 50% no-CoT time horizon is probably around 15–40 minutes.
+Authors: Francis Rhys Ward, Dewi Gould
+
+=== Implications of Continual Learning for LLM Agents ===
+Date: 12 Jun 2026
+Area: Threat modelling
+Link: https://www.lesswrong.com/posts/qChDifwpY8znER7cW/implications-of-continual-learning-for-llm-agents
+Summary: A sequence on how continual learning could change the capabilities and safety of LLM agents.
+Authors: Rohan Subramani, Rauno Arike, Owen Terry, Achu Menon, Zhijing Jin, Francis Rhys Ward, Seth Herd
+
+=== The Impossibility of Eliciting Latent Knowledge ===
+Date: 10 Jun 2026
+Area: Alignment theory
+Link: https://arxiv.org/abs/2606.12268
+Summary: No feedback-based training strategy that depends only on behaviour is guaranteed to produce an honest agent, even with perfect feedback.
+Authors: Korbinian Friedl, Francis Rhys Ward, Paul Yushin Rapoport, Tom Everitt, Jonathan Richens
+
+=== Three types of model organism ===
+Date: 10 Jun 2026
+Area: Model organisms
+Link: https://www.lesswrong.com/posts/NZDpqhyqpQcrkJx55/three-types-of-model-organism
+Summary: Worst-case, natural and constructed model organisms, distinguished by their purpose.
+Authors: Francis Rhys Ward
+
+=== Think Fast: Estimating No-CoT Task-Completion Time Horizons of Frontier AI Models ===
+Date: 5 Jun 2026
+Area: Capability evaluations
+Link: https://arxiv.org/abs/2606.07157
+Summary: The length of tasks frontier models can do without chain of thought has doubled roughly every year.
+Authors: Dewi Gould, Francis Rhys Ward, Anders Cairns Woodruff, Rauno Arike and 17 others
+
+=== How does information access affect LLM monitors’ ability to detect sabotage? ===
+Date: 28 Jan 2026
+Area: AI control
+Link: https://arxiv.org/abs/2601.21112
+Summary: Monitors often do better with less information; extract-and-evaluate monitoring raises sabotage catch rates.
+Authors: Rauno Arike, Raja Mehta Moreno, Rohan Subramani, Shubhorup Biswas, Francis Rhys Ward

@@ -1,0 +1,13 @@
+Edit the text after each label, or between the === lines. Keep the labels and === lines.
+Then ask Claude to update the website from texts/. Separate paragraphs with a blank line.
+
+Heading: Advisors
+
+=== Dr Owain Evans ===
+Title: Research Director of Truthful AI
+
+=== Dr Marius Hobbhahn ===
+Title: CEO of Apollo Research
+
+=== Buck Shlegeris ===
+Title: CEO of Redwood Research
