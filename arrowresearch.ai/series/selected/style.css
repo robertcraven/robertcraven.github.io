@@ -144,7 +144,7 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: var(--dw);
 .logos { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 56px; }
 .logos li { display: flex; align-items: center; }
 .logos img { height: 32px; width: auto; }
-.logos .lg-mats { height: 38px; } .logos .lg-metr { height: 27px; } .logos .lg-pivotal { height: 29px; } .logos .lg-redwood { height: 38px; }
+.logos .lg-mats { height: 38px; } .logos .lg-metr { height: 27px; } .logos .lg-pivotal { height: 29px; } .logos .lg-redwood { height: 38px; } .logos .lg-arcadia { height: 30px; }
 .logos .lg-coef { height: 30px; } .logos .lg-rp { height: 38px; }
 .collab-col, .foot-logos { display: none; }
 
@@ -491,7 +491,8 @@ html:not([data-struct="v2"]) .v2-only { display: none !important; }
   [data-struct="v2"][data-hero="compact"] .hero-actions { grid-column: 3; grid-row: 2; align-self: start; }
 }
 /* seven research areas: four across on wide screens; each links to its research */
-@media (min-width: 1200px) { [data-struct="v2"] .areas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* six research areas: three columns, so they make two full rows (was four, 2026-12-15) */
+@media (min-width: 1200px) { [data-struct="v2"] .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 [data-struct="v2"] .areas li[data-tag] { cursor: pointer; }
 [data-struct="v2"] .areas li[data-tag] h3::after { content: " \2192"; font-family: var(--ui); font-weight: 500; opacity: 0; transition: opacity .15s; }
 [data-struct="v2"] .areas li[data-tag]:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
@@ -511,12 +512,58 @@ html:not([data-struct="v2"]) .v2-only { display: none !important; }
 /* collaborators and supporters band */
 .s-partners .pt-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px 40px; align-items: center; padding: 26px 0; border-top: 1px solid var(--rule); }
 .s-partners .pt-row:last-child { border-bottom: 1px solid var(--rule); }
+/* collaborators (five since Arcadia Impact was added, 2026-12-15): one row where they fit (923px); otherwise 3 + 2,
+   and 2 + 2 + 1 on narrow screens, never a lone logo on its own row after four */
+.s-partners .logos { column-gap: 40px; }
+.s-partners .logos.collab { container-type: inline-size; }
+/* no "We work with" label (2026-12-15): the logos sit directly under the heading, about 15% larger */
+.s-partners .pt-row { grid-template-columns: minmax(0, 1fr); }
+.s-partners .logos .lg-metr { height: 31px; } .s-partners .logos .lg-redwood { height: 44px; } .s-partners .logos .lg-mats { height: 44px; }
+.s-partners .logos .lg-pivotal { height: 33px; } .s-partners .logos .lg-arcadia { height: 34px; }
+.s-partners .logos.collab img { max-width: 100%; object-fit: contain; object-position: left center; }
+@container (max-width: 1050px) { .s-partners .logos.collab > li { flex: 0 0 calc((100% - 80px) / 3); } }
+@container (max-width: 480px) { .s-partners .logos.collab > li { flex: 0 0 calc((100% - 40px) / 2); } }
+@container (max-width: 1050px) { .s-partners .logos.collab > li:last-child { flex: 0 1 auto; } } /* the last logo has room: keep its full size */
 .s-partners .minor { font: 700 .78rem var(--mono, var(--ui)); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 0; }
 @media (max-width: 700px) { .s-partners .pt-row { grid-template-columns: 1fr; } }
 /* footer section links */
 .foot-nav { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 500 .86rem var(--ui); }
 .foot-nav a { color: var(--muted); text-decoration: none; }
 .foot-nav a:hover { color: var(--ink); }
+/* Footer (option F, 2026-12-15): logo and one-line description; Pages, Contact and Supported-by (logos) columns;
+   a bottom bar with the copyright and "Back to top" */
+.site-footer { padding: 84px 0 0; } /* generous space above and below the footer content (2026-12-15) */
+.foot-in { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr); gap: 32px 48px; align-items: start; }
+.foot-in .brand { font-size: 1.35rem; }
+.foot-desc { font: .92rem/1.55 var(--ui); color: var(--muted); max-width: 30ch; margin: 14px 0 0 !important; }
+.foot-k { font: 600 .72rem var(--ui); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 4px !important; }
+.foot-nav, .foot-contact, .foot-support { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 10px; font: 500 .92rem var(--ui); }
+.foot-nav a, .foot-contact a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.foot-nav a:hover, .foot-contact a:hover { color: var(--accent); }
+.foot-contact svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.foot-support { gap: 12px; } /* kept shorter than the Pages column, so the copyright lines up with Careers */
+.foot-support a { display: block; }
+.foot-support img { display: block; width: auto; }
+.foot-support .lg-coef { height: 21px; }
+.foot-support .lg-rp { height: 30px; }
+.foot-id { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
+.foot-id .foot-copy { font: .82rem var(--ui); color: var(--muted); margin: auto 0 0 !important; padding-top: 10px; } /* copyright at the foot of the left column, level with the last links (2026-12-15) */
+.site-footer { padding-bottom: 84px; }
+html:not(.embedded) .site-footer { padding-bottom: 132px; } /* clear the draft style switcher */
+[data-foot="band"] .foot-k, [data-foot="band"] .foot-desc, [data-foot="band"] .foot-id .foot-copy { color: inherit; opacity: .75; }
+[data-foot="band"] .foot-nav a:hover, [data-foot="band"] .foot-contact a:hover { color: inherit; opacity: .75; }
+[data-foot="band"] .foot-support img { filter: brightness(0) invert(1); }
+@media (max-width: 999px) {
+  .foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .foot-id { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .site-footer { padding-top: 60px; }
+  html.embedded .site-footer { padding-bottom: 64px; }
+  .foot-in { grid-template-columns: 1fr 1fr; gap: 30px 24px; }
+  .foot-support { grid-column: 1 / -1; }
+  .foot-nav a, .foot-contact a { padding: 3px 0; }
+}
 [data-struct="v2"] .s-about { border-top: 1px solid var(--rule); }
 
 /* Nos. 32-33: research items without pictures (33 also shows the one-line summary) */
@@ -661,7 +708,7 @@ html:not([data-tagline]) .t-only { display: none !important; }
 .profile.pf-land.pf-compact .pf-nav { margin-top: 8px; padding-top: 6px; }
 
 /* bio pop-up photo: a plain stone band until the right photo has loaded, then a quick fade-in (engine.js) */
-.profile .pf-in { background: #cfc8be; }
+.profile .pf-in { background: #d9cbb5; } /* sand, the photo background (2026-12-15) */
 .profile .pf-text { background: var(--bg); }
 .pf-img { transition: opacity .18s ease; }
 .pf-img.pf-loading { opacity: 0; transition: none; }
