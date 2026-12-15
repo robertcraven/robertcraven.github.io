@@ -639,6 +639,26 @@ html:not([data-tagline]) .t-only { display: none !important; }
 @media (max-width: 899px) { .profile .pf-role { font-size: .9rem; } }
 /* Bio pop-up on laptops: photo shown whole (4:5 portraits at the pop-up's 560px height = 448px wide); was 330px, cropped */
 @media (min-width: 900px) { .pf-in { grid-template-columns: 448px minmax(0, 1fr); } .pf-img { width: 448px; } }
+/* Bio pop-up on short landscape screens, e.g. phones turned sideways (2026-12-15): the photo beside the text, as on
+   laptops, instead of a thin band that would cut the face off. engine.js sets .pf-land, the size (--pf-w × --pf-h) and
+   the photo column (--pf-photo: the portrait's 4:5 width, narrowed only if the longest bio needs the room). */
+.profile.pf-land { width: var(--pf-w); height: var(--pf-h); max-width: none; max-height: none; }
+.profile.pf-land .pf-in { grid-template-columns: var(--pf-photo) minmax(0, 1fr); grid-template-rows: 100%; }
+.profile.pf-land .pf-img { grid-row: 1; grid-column: 1; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 25%; }
+.profile.pf-land .pf-text { grid-row: 1; grid-column: 2; height: 100%; padding: 18px 22px 8px; }
+.profile.pf-land .pf-in .pf-name { font-size: 1.35rem; margin: 0 44px .15em 0; }
+.profile.pf-land .pf-in .pf-role { font-size: .9rem; margin: 0 0 .7em; }
+.profile.pf-land .pf-bio { font-size: .9rem; line-height: 1.5; }
+.profile.pf-land .pf-bio p { margin-bottom: .6em; }
+.profile.pf-land .pf-bio p:last-child { margin-bottom: 0; }
+.profile.pf-land .pf-nav { padding-top: 8px; margin-top: 10px; }
+.profile.pf-land .pf-nav button { padding: 8px 0; white-space: nowrap; }
+.profile.pf-land .pf-close { top: 10px; right: 10px; }
+.profile.pf-land.pf-compact .pf-text { padding: 12px 16px 6px; }
+.profile.pf-land.pf-compact .pf-in .pf-name { font-size: 1.2rem; }
+.profile.pf-land.pf-compact .pf-in .pf-role { font-size: .85rem; margin-bottom: .5em; }
+.profile.pf-land.pf-compact .pf-bio { font-size: .84rem; line-height: 1.42; }
+.profile.pf-land.pf-compact .pf-nav { margin-top: 8px; padding-top: 6px; }
 
 /* bio pop-up photo: a plain stone band until the right photo has loaded, then a quick fade-in (engine.js) */
 .profile .pf-in { background: #cfc8be; }

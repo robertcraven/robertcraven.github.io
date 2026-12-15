@@ -1,8 +1,0 @@
-Edit the text after each label, or between the === lines. Keep the labels and === lines.
-Then ask Claude to update the website from texts/. Separate paragraphs with a blank line.
-
-(No heading: this is the two-paragraph introduction under the hero.)
-
-AI agents currently act in autonomous and misaligned ways, subverting human control. At the same time, AI capabilities are advancing rapidly, and it’s plausible that AI will soon vastly exceed human abilities. The risks could be catastrophic or existential for humanity.
-
-Arrow Research is an AI safety non‑profit based in London. Our conceptual, empirical and technical-governance research resolves key uncertainties about AI risk.

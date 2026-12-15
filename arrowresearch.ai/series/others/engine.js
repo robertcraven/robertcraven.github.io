@@ -76,7 +76,8 @@
     if (F.m) v.setProperty('--mono', stack(F.m)); else v.removeProperty('--mono');
     v.setProperty('--ts', (s.ts || 1.0625) + 'rem'); v.setProperty('--lh', s.lh || 1.6);
     v.setProperty('--h1w', s.h1w || 800); v.setProperty('--dw', s.dw || 700);
-    if (ovr && AF && AF.single && AF.single(F.d)) { v.setProperty('--h1w', 400); v.setProperty('--dw', 400); } // single-weight heading font: no faux bold v.setProperty('--ht', s.ht || '-0.025em');
+    if (ovr && AF && AF.single && AF.single(F.d)) { v.setProperty('--h1w', 400); v.setProperty('--dw', 400); } // single-weight heading font: no faux bold
+    v.setProperty('--ht', s.ht || '-0.025em');
     v.setProperty('--hs', s.hs || 1); v.setProperty('--hi', s.hi ? 'italic' : 'normal');
     v.setProperty('--mark-uri', MARK_URI); v.setProperty('--mark-white', MARK_WHITE);
     for (k in attrsSet) root.removeAttribute('data-' + k);
@@ -187,7 +188,8 @@
       at = (i + people.length) % people.length;
       var p = people[at], img = p.querySelector('img');
       // phones use a wider version of the photo (background extended, face smaller); laptops use the original
-      var pfi = dlg.querySelector('.pf-img'), wide = img.getAttribute('data-pf-src'), phone = window.innerWidth < 900;
+      // (not in landscape, .pf-land, where the photo sits beside the text as on laptops)
+      var pfi = dlg.querySelector('.pf-img'), wide = img.getAttribute('data-pf-src'), phone = window.innerWidth < 900 && !dlg.classList.contains('pf-land');
       // show the band empty (stone) until this person's photo has loaded, then fade it in; never the previous person's photo
       var want = (phone && wide) ? wide : img.getAttribute('src');
       if (pfi.dataset.want !== want) {
@@ -205,7 +207,7 @@
       var pl = p.querySelector('.p-links'); dlg.querySelector('.pf-links').innerHTML = pl ? pl.innerHTML : '';
     }
     people.forEach(function (p, i) {
-      p.addEventListener('click', function () { show(i); if (!dlg.open) { fitPhonePopup(); dlg.showModal(); root.classList.add('pf-open'); } });
+      p.addEventListener('click', function () { var opening = !dlg.open; if (opening) fitPhonePopup(); show(i); if (opening) { dlg.showModal(); root.classList.add('pf-open'); } });
       p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } });
     });
     // phones: download the pop-up photos in the background once the page has loaded, so pop-ups open instantly
@@ -228,15 +230,13 @@
       document.body.appendChild(p); var hh = p.getBoundingClientRect().height; document.body.removeChild(p);
       return hh || window.innerHeight;
     }
-    function fitPhonePopup() {
-      if (window.innerWidth >= 900) { dlg.style.removeProperty('--pf-h'); dlg.style.removeProperty('--pf-text'); dlg.classList.remove('pf-compact', 'pf-tall'); return; }
-      var H = Math.floor(Math.min(720, smallViewportHeight() - 32));
-      function measure(compact) {
+    // the text block the longest bio needs, measured off-screen at a given text width (normal or compact text)
+    function measure(compact, width, inLand) {
       var box = document.createElement('div');
-      box.className = 'profile' + (compact ? ' pf-compact' : ''); box.setAttribute('aria-hidden', 'true');
+      box.className = 'profile' + (inLand ? ' pf-land' : '') + (compact ? ' pf-compact' : ''); box.setAttribute('aria-hidden', 'true');
       box.style.cssText = 'position:fixed;left:-9999px;top:0;display:block;visibility:hidden;height:auto;max-height:none;box-shadow:none';
-      box.innerHTML = '<div class="pf-in" style="grid-template-rows:0 auto"><div class="pf-text"><h3 class="pf-name"></h3><p class="pf-role"></p><div class="pf-bio" style="overflow:visible;flex:none"></div><div class="pf-nav"><button type="button">x</button></div></div></div>';
-      box.style.width = Math.min(560, window.innerWidth - 28) + 'px';
+      box.innerHTML = '<div class="pf-in" style="' + (inLand ? 'display:block' : 'grid-template-rows:0 auto') + '"><div class="pf-text"><h3 class="pf-name"></h3><p class="pf-role"></p><div class="pf-bio" style="overflow:visible;flex:none"></div><div class="pf-nav"><button type="button">x</button></div></div></div>';
+      box.style.width = width + 'px';
       document.body.appendChild(box);
       var t = box.querySelector('.pf-text'), need = 0;
       people.forEach(function (p) {
@@ -246,21 +246,44 @@
         need = Math.max(need, t.getBoundingClientRect().height);
       });
       document.body.removeChild(box);
-      return need;
+      return need + 8;
+    }
+    function fitPhonePopup() {
+      var svh = smallViewportHeight();
+      // landscape screens too short for the laptop pop-up (e.g. phones turned sideways): photo beside the text (.pf-land)
+      var land = window.innerWidth > svh && (window.innerWidth < 900 || svh < 592);
+      dlg.classList.toggle('pf-land', land);
+      ['--pf-h', '--pf-text', '--pf-w', '--pf-photo'].forEach(function (x) { dlg.style.removeProperty(x); });
+      if (!land && window.innerWidth >= 900) { dlg.classList.remove('pf-compact', 'pf-tall'); return; }
+      dlg.classList.remove('pf-tall');
+      if (land) {
+        // as large as the screen allows (up to the laptop size); the photo column starts at the portrait's 4:5 width and
+        // narrows (trimming the sides) only if the longest bio wouldn't otherwise fit beside it
+        var LH = Math.floor(Math.min(560, svh - 32)), LW = Math.floor(Math.min(900, window.innerWidth - 32));
+        var photo = Math.round(LH * 0.8), lc = false;
+        if (measure(false, LW - photo, true) > LH) {
+          lc = true;
+          while (measure(true, LW - photo, true) > LH && photo > Math.round(LH * 0.5)) photo -= 16;
+        }
+        dlg.classList.toggle('pf-compact', lc);
+        dlg.style.setProperty('--pf-h', LH + 'px'); dlg.style.setProperty('--pf-w', LW + 'px'); dlg.style.setProperty('--pf-photo', photo + 'px');
+        return;
       }
+      var H = Math.floor(Math.min(720, svh - 32)), bandW = Math.min(560, window.innerWidth - 28);
       // normal text if that leaves at least 140px of photo, otherwise slightly smaller text
-      var need = measure(false) + 8, compact = H - need < 140;
-      if (compact) need = measure(true) + 8;
+      var need = measure(false, bandW), compact = H - need < 140;
+      if (compact) need = measure(true, bandW);
       dlg.classList.toggle('pf-compact', compact);
       dlg.style.setProperty('--pf-h', H + 'px');
       dlg.style.setProperty('--pf-text', Math.ceil(need) + 'px');
       // the wide phone photos are 3:2; if the band is proportionally taller, don't zoom in (faces would grow): see .pf-tall
-      var bandW = Math.min(560, window.innerWidth - 28), bandH = H - Math.ceil(need);
+      var bandH = H - Math.ceil(need);
       dlg.classList.toggle('pf-tall', bandH > bandW / 1.5);
     }
-    // recompute only when the width changes (rotation), not when the browser bars come and go
+    // recompute only when the width changes (rotation), not when the browser bars come and go; re-show the person so
+    // the right photo (wide band or portrait) is used for the new layout
     var pfW = window.innerWidth;
-    window.addEventListener('resize', function () { if (window.innerWidth !== pfW) { pfW = window.innerWidth; if (dlg.open) fitPhonePopup(); } });
+    window.addEventListener('resize', function () { if (window.innerWidth !== pfW) { pfW = window.innerWidth; if (dlg.open) { fitPhonePopup(); show(at); } } });
     dlg.querySelector('.pf-close').onclick = function () { dlg.close(); };
     dlg.querySelector('.pf-prev').onclick = function () { show(at - 1); };
     dlg.querySelector('.pf-next').onclick = function () { show(at + 1); };
