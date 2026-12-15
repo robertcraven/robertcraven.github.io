@@ -541,16 +541,18 @@ html:not([data-struct="v2"]) .v2-only { display: none !important; }
 .foot-nav a, .foot-contact a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
 .foot-nav a:hover, .foot-contact a:hover { color: var(--accent); }
 .foot-contact svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
-.foot-support { gap: 12px; } /* kept shorter than the Pages column, so the copyright lines up with Careers */
+.foot-support { gap: 12px; }
 .foot-support a { display: block; }
 .foot-support img { display: block; width: auto; }
 .foot-support .lg-coef { height: 21px; }
 .foot-support .lg-rp { height: 30px; }
-.foot-id { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
-.foot-id .foot-copy { font: .82rem var(--ui); color: var(--muted); margin: auto 0 0 !important; padding-top: 10px; } /* copyright at the foot of the left column, level with the last links (2026-12-15) */
-.site-footer { padding-bottom: 84px; }
-html:not(.embedded) .site-footer { padding-bottom: 132px; } /* clear the draft style switcher */
-[data-foot="band"] .foot-k, [data-foot="band"] .foot-desc, [data-foot="band"] .foot-id .foot-copy { color: inherit; opacity: .75; }
+/* bottom bar: a faint line, then the copyright, last on every screen size (2026-12-15) */
+.foot-bottom { margin-top: 52px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.foot-bottom .foot-copy { font: .82rem var(--ui); color: var(--muted); margin: 0; }
+.site-footer { padding-bottom: 40px; }
+html:not(.embedded) .site-footer { padding-bottom: 88px; } /* clear the draft style switcher */
+[data-foot="band"] .foot-k, [data-foot="band"] .foot-desc, [data-foot="band"] .foot-bottom .foot-copy { color: inherit; opacity: .75; }
+[data-foot="band"] .foot-bottom { border-top-color: rgba(255, 255, 255, .22); }
 [data-foot="band"] .foot-nav a:hover, [data-foot="band"] .foot-contact a:hover { color: inherit; opacity: .75; }
 [data-foot="band"] .foot-support img { filter: brightness(0) invert(1); }
 @media (max-width: 999px) {
@@ -559,7 +561,8 @@ html:not(.embedded) .site-footer { padding-bottom: 132px; } /* clear the draft s
 }
 @media (max-width: 640px) {
   .site-footer { padding-top: 60px; }
-  html.embedded .site-footer { padding-bottom: 64px; }
+  html.embedded .site-footer { padding-bottom: 32px; }
+  .foot-bottom { margin-top: 40px; }
   .foot-in { grid-template-columns: 1fr 1fr; gap: 30px 24px; }
   .foot-support { grid-column: 1 / -1; }
   .foot-nav a, .foot-contact a { padding: 3px 0; }
