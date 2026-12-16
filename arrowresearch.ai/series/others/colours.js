@@ -99,7 +99,9 @@
     { n: 'Mustard on white', a: 'mustard', p: 'white' },
     { n: 'International orange on snow', a: 'intorange', p: 'snow' },
     { n: 'Charcoal on pale graphite', a: 'charcoal', p: 'graphite' },
-    { n: 'Pine on sand', a: 'pine', p: 'sand' }
+    { n: 'Pine on sand', a: 'pine', p: 'sand' },
+    // added 2026-12-16: Lapis with a darker hand-picked partner (an accent can be '#accent/#partner', as from the picker)
+    { n: 'Lapis on off-white', a: '#1c467e/#112a4c', p: 'offwhite' }
   ];
   window.ARROW_COLOURS = {
     accents: ACCENTS, pages: PAGES, palettes: PALETTES,

@@ -317,12 +317,14 @@
   $('v-select').onchange = function () { location.hash = '#/' + encodeURIComponent(state.series) + '/' + this.value; };
   $('v-back').onclick = function () { location.hash = '#/' + encodeURIComponent(state.series); };
   $('v-star').onclick = function () { toggleStar(state.series, state.n); renderViewer(); renderSide(); };
+  function setWidth(w) {
+    if (!/^(full|1280|390)$/.test(w)) w = 'full';
+    width = w;
+    Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.setAttribute('aria-pressed', x.dataset.w === w); });
+    $('stage').className = 'stage' + (width === 'full' ? '' : ' w-' + width);
+  }
   Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
-    b.onclick = function () {
-      width = b.dataset.w;
-      Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.setAttribute('aria-pressed', x === b); });
-      $('stage').className = 'stage' + (width === 'full' ? '' : ' w-' + width);
-    };
+    b.onclick = function () { setWidth(b.dataset.w); if (typeof updateOpen === 'function') updateOpen(); };
   });
 
 
@@ -352,14 +354,25 @@
     try { $('frame').contentWindow.postMessage({ arrowFonts: orig ? null : { d: f.d, t: f.t, u: f.u, m: f.m || '' } }, '*'); } catch (e) {}
     updateOpen();
   }
-  function updateOpen() {
-    var u = url(state.series, state.n);
+  // the settings that differ from the design's own, as a query: fonts (fd ft fu fm) and colours (ca cp)
+  function settingsQuery() {
+    var q = '';
     if (fontsActive()) {
       var f = currentFonts(), c = currentColours();
-      if (!sameFonts(f, combos[0])) u += '&fd=' + encodeURIComponent(f.d) + '&ft=' + encodeURIComponent(f.t) + '&fu=' + encodeURIComponent(f.u) + '&fm=' + encodeURIComponent(f.m || '');
-      if (c.a || c.p) u += '&ca=' + encodeURIComponent(c.a) + '&cp=' + encodeURIComponent(c.p);
+      if (combos.length && !sameFonts(f, combos[0])) q += '&fd=' + encodeURIComponent(f.d) + '&ft=' + encodeURIComponent(f.t) + '&fu=' + encodeURIComponent(f.u) + '&fm=' + encodeURIComponent(f.m || '');
+      if (c.a || c.p) q += '&ca=' + encodeURIComponent(c.a) + '&cp=' + encodeURIComponent(c.p);
     }
-    $('v-open').href = u;
+    return q;
+  }
+  function updateOpen() {
+    var q = settingsQuery();
+    $('v-open').href = url(state.series, state.n) + q;
+    // keep the address bar in step with what's shown, so it can be copied and shared (2026-12-16)
+    if (document.body.classList.contains('viewing')) {
+      var hq = q.slice(1) + (width !== 'full' ? (q ? '&' : '') + 'w=' + width : '');
+      var h = '#/' + encodeURIComponent(state.series) + '/' + state.n + (hq ? '?' + hq : '');
+      if (location.hash !== h) history.replaceState(null, '', location.href.split('#')[0] + h);
+    }
   }
   function renderFonts() {
     var bar = $('v-fonts');
@@ -466,7 +479,7 @@
     function pageCols(key) { var p = AC.pages[key]; return key ? [p[1], p[2], p[3]] : ownP; }
     cCombos.forEach(function (x, i) { if (match < 0 && x.a === c.a && x.p === c.p) match = i; });
     var palItems = cCombos.map(function (x, i) {
-      var P = x.p ? AC.pages[x.p] : null, A = x.a ? AC.accents[x.a] : null;
+      var P = x.p ? AC.pages[x.p] : null, A = isCustom(x.a) ? ['Custom'].concat(splitAcc(x.a)) : x.a ? AC.accents[x.a] : null; // a palette may give a custom '#accent/#partner'
       return { v: String(i), html: swatch([P ? P[1] : own.bg, A ? A[1] : own.accent, A ? A[2] : own.deep], 'page') + (i === 0 ? designedC : x.n + ' <span class="sw-code">' + A[1] + ' / ' + P[1] + '</span>') };
     });
     if (match < 0) palItems.push({ v: 'custom', html: swatch([c.p ? AC.pages[c.p][1] : own.bg].concat(accCols(c.a)), 'page') + 'Custom' });
@@ -582,12 +595,24 @@
   $('frame').addEventListener('load', sendColours);
 
   /* ---- routing: #/series  or  #/series/n ---- */
+  // a link with settings (#/series/n?fd=..&ca=..&w=..) shows exactly those; without any, the viewer's own last choices are kept
+  function applyLink(sid, n, query) {
+    var p = new URLSearchParams(query), k = key(sid, n);
+    if (p.has('w')) setWidth(p.get('w'));
+    if (!['fd', 'ft', 'fu', 'fm', 'ca', 'cp'].some(function (x) { return p.has(x); })) return;
+    if (p.get('fd')) fontSel[k] = { d: p.get('fd'), t: p.get('ft') || '', u: p.get('fu') || '', m: p.get('fm') || '' }; else delete fontSel[k];
+    if (p.get('ca') || p.get('cp')) colSel[k] = { a: p.get('ca') || '', p: p.get('cp') || '' }; else delete colSel[k];
+    saveFonts(); saveColours();
+  }
   function route() {
-    var parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+    var hash = location.hash.replace(/^#\/?/, ''), qi = hash.indexOf('?'), query = qi >= 0 ? hash.slice(qi + 1) : '';
+    if (qi >= 0) hash = hash.slice(0, qi);
+    var parts = hash.split('/').map(decodeURIComponent);
     var sid = parts[0], n = parseInt(parts[1], 10);
     if (sid !== '★' && !byId[sid]) sid = CAT[0].id;
     state.series = sid;
     if (sid !== '★' && n >= 1 && n <= byId[sid].variants.length) {
+      if (query) applyLink(sid, n, query);
       state.n = n; document.body.classList.add('viewing'); renderViewer();
     } else {
       document.body.classList.remove('viewing'); document.title = 'Arrow Research · Design variants'; renderGrid();
