@@ -122,6 +122,25 @@
   #v-opts { display: none; }
 .sw-code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; opacity: .75; }
 .sw-near { opacity: .7; }
+/* custom accent picker (2026-12-16) */
+.cwrap { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+.cpanel { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; width: 280px; padding: 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.18); color: var(--ink); font-size: 12px; white-space: normal; }
+.cpanel[hidden] { display: none; }
+.cpanel .cp-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cpanel input[type=color] { flex: none; width: 44px; height: 34px; padding: 0; border: 1px solid var(--rule); border-radius: 7px; background: none; cursor: pointer; }
+.cpanel input[type=text] { flex: 1; min-width: 0; font: 12.5px ui-monospace, Menlo, monospace; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 7px; background: var(--panel); color: var(--ink); }
+.cpanel input[type=text].bad { border-color: #c0392b; }
+.cpanel .cp-row { display: grid; grid-template-columns: 74px 1fr 34px; align-items: center; gap: 8px; margin: 6px 0; color: var(--muted); }
+.cpanel .cp-row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.cpanel input[type=range] { width: 100%; height: 12px; margin: 0; border-radius: 6px; -webkit-appearance: none; appearance: none; border: 1px solid rgba(0,0,0,.15); }
+.cpanel input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #333; box-shadow: 0 1px 3px rgba(0,0,0,.3); cursor: pointer; }
+.cpanel input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #333; cursor: pointer; }
+.cpanel .cp-prev { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); }
+.cpanel .cp-prev .sw i { width: 22px; height: 18px; }
+.cpanel .cp-sub { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--ink); font-weight: 600; }
+.cpanel .cp-sub label { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 400; color: var(--muted); cursor: pointer; }
+.cpanel .cp-top.deep { margin: 6px 0 4px; }
+.cpanel .cp-hint { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
 </style>
 <script src="catalog.js"></script>
 </head>
@@ -170,7 +189,26 @@
       <div class="fontbar" id="v-colours" hidden>
         <span class="f-k c-k">Colours</span>
         <div class="cpick wide" id="c-combo" data-label="Colour palette"></div>
-        <span class="lbl">Accent <div class="cpick" id="c-accent" data-label="Accent colour"></div></span>
+        <span class="lbl cwrap">Accent <div class="cpick" id="c-accent" data-label="Accent colour"></div>
+          <button class="btn" id="c-acc-pick" type="button" aria-expanded="false" aria-controls="c-acc-panel" title="Choose any accent colour">Picker&hellip;</button>
+          <div class="cpanel" id="c-acc-panel" role="dialog" aria-label="Custom accent colour" hidden>
+            <div class="cp-top">
+              <input type="color" id="cp-native" aria-label="Colour wheel" title="Colour wheel">
+              <input type="text" id="cp-text" spellcheck="false" autocomplete="off" aria-label="Colour code or name" placeholder="#8e1f2f, rgb(142 31 47), crimson">
+            </div>
+            <div class="cp-row"><span>Hue</span><input type="range" id="cp-h" min="0" max="360" step="1"><output id="cp-ho"></output></div>
+            <div class="cp-row"><span>Saturation</span><input type="range" id="cp-s" min="0" max="100" step="1"><output id="cp-so"></output></div>
+            <div class="cp-row"><span>Lightness</span><input type="range" id="cp-l" min="0" max="100" step="1"><output id="cp-lo"></output></div>
+            <div class="cp-sub">Deeper partner <label><input type="checkbox" id="cp-auto" checked> Automatic</label></div>
+            <div class="cp-top deep">
+              <input type="color" id="cp-dnative" aria-label="Colour wheel for the deeper partner" title="Colour wheel">
+              <input type="text" id="cp-dtext" spellcheck="false" autocomplete="off" aria-label="Deeper partner: colour code or name">
+            </div>
+            <div class="cp-row"><span>Depth</span><input type="range" id="cp-d" min="30" max="100" step="1" aria-label="Brightness of the deeper partner, as a share of the accent's"><output id="cp-do"></output></div>
+            <div class="cp-prev"><span class="sw" id="cp-sw"><i></i><i></i></span><span>Accent and its deeper partner</span></div>
+            <p class="cp-hint">Type a hex code, rgb() or hsl(), or any HTML colour name. The squares open the colour wheel. The deeper partner (buttons, bands) is worked out from the accent unless you change it.</p>
+          </div>
+        </span>
         <span class="lbl">Page <div class="cpick" id="c-page" data-label="Page colours"></div></span>
         <button class="btn" id="c-reset" type="button" title="Back to the variant's own colours">Reset</button>
       </div>
@@ -424,7 +462,7 @@
     var accName = nameOf(own.accent, AC.accents, 1), pageName = nameOf(own.bg, AC.pages, 1);
     var designedA = 'As designed: ' + label(accName), designedP = 'As designed: ' + label(pageName);
     var designedC = 'As designed: ' + (accName.exact ? accName.name : accName.hex) + ' on ' + (pageName.exact ? pageName.name.split(',')[0].toLowerCase() : pageName.hex);
-    function accCols(key) { return key ? [AC.accents[key][1], AC.accents[key][2]] : ownA; }
+    function accCols(key) { return isCustom(key) ? splitAcc(key) : key ? [AC.accents[key][1], AC.accents[key][2]] : ownA; }
     function pageCols(key) { var p = AC.pages[key]; return key ? [p[1], p[2], p[3]] : ownP; }
     cCombos.forEach(function (x, i) { if (match < 0 && x.a === c.a && x.p === c.p) match = i; });
     var palItems = cCombos.map(function (x, i) {
@@ -435,7 +473,9 @@
     picker($('c-combo'), palItems, match >= 0 ? String(match) : 'custom', function (v) { if (v !== 'custom') setColours(cCombos[+v]); });
     var accItems = [{ v: '', html: swatch(ownA) + designedA }];
     for (k in AC.accents) accItems.push({ v: k, html: swatch(accCols(k)) + AC.accents[k][0] + ' <span class="sw-code">' + AC.accents[k][1] + '</span>' });
+    if (isCustom(c.a)) accItems.splice(1, 0, { v: c.a, html: swatch(accCols(c.a)) + 'Custom <span class="sw-code">' + c.a.substr(0, 7) + '</span>' });
     picker($('c-accent'), accItems, c.a, function (v) { setColours({ a: v, p: currentColours().p }); });
+    syncPanel();
     var pageItems = [{ v: '', html: swatch(ownP, 'page') + designedP }];
     for (k in AC.pages) pageItems.push({ v: k, html: swatch(pageCols(k), 'page') + AC.pages[k][0] + ' <span class="sw-code">' + AC.pages[k][1] + '</span>' });
     picker($('c-page'), pageItems, c.p, function (v) { setColours({ a: currentColours().a, p: v }); });
@@ -447,6 +487,95 @@
     saveColours(); renderColours(); sendColours();
   }
   $('c-reset').onclick = function () { setColours({ a: '', p: '' }); };
+
+  /* custom accent: colour wheel (native), typed code or name, and HSL sliders */
+  function isHex(v) { return /^#[0-9a-f]{6}$/i.test(v || ''); }
+  function deepOf(h, f) { f = f || 0.7; return '#' + [1, 3, 5].map(function (i) { var x = Math.round(parseInt(h.substr(i, 2), 16) * f).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); } // 0.7 = engine.js's automatic partner
+  function isCustom(v) { return /^#[0-9a-f]{6}(\/#[0-9a-f]{6})?$/i.test(v || ''); }
+  function splitAcc(v) { return [v.substr(0, 7), v.substr(8) || deepOf(v)]; } // '#accent' or '#accent/#deep'
+  function maxCh(h) { return Math.max(parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)); }
+  function hex2(n) { n = Math.max(0, Math.min(255, Math.round(n))).toString(16); return n.length < 2 ? '0' + n : n; }
+  function toHsl(h) {
+    var r = parseInt(h.substr(1, 2), 16) / 255, g = parseInt(h.substr(3, 2), 16) / 255, b = parseInt(h.substr(5, 2), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, hh = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh = (hh * 60 + 360) % 360; }
+    return [Math.round(hh), Math.round(s * 100), Math.round(l * 100)];
+  }
+  function fromHsl(h, s, l) {
+    s /= 100; l /= 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, rgb;
+    rgb = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + rgb.map(function (v) { return hex2((v + m) * 255); }).join('');
+  }
+  // any CSS colour (hex, rgb(), hsl(), names) to #rrggbb, or null if it isn't one
+  var cctx = document.createElement('canvas').getContext('2d');
+  function parseColour(t) {
+    t = (t || '').trim(); if (!t) return null;
+    if (/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(t)) t = '#' + t;
+    cctx.fillStyle = '#010203'; cctx.fillStyle = t; var a = cctx.fillStyle;
+    cctx.fillStyle = '#030201'; cctx.fillStyle = t; if (cctx.fillStyle !== a) return null;
+    if (a.charAt(0) === '#') return a.toLowerCase();
+    var m = a.match(/[\d.]+/g); return m ? '#' + hex2(+m[0]) + hex2(+m[1]) + hex2(+m[2]) : null;
+  }
+  var pan = $('c-acc-panel'), pbtn = $('c-acc-pick'), cpHsl = null, cpTimer = 0;
+  // deeper partner: cpDeep null = automatic; otherwise { f: share of the accent's brightness } or { hex: a fixed colour }
+  var cpAcc = null, cpDeep = null;
+  function panelColour() { var a = currentColours().a; return isCustom(a) ? a.substr(0, 7) : isHex(a && AC.accents[a] && AC.accents[a][1]) ? AC.accents[a][1] : ownColours().accent.toLowerCase(); }
+  function tracks(h, s, l) {
+    var hs = []; for (var i = 0; i <= 360; i += 30) hs.push('hsl(' + i + ' ' + s + '% ' + l + '%)');
+    $('cp-h').style.background = 'linear-gradient(to right,' + hs.join(',') + ')';
+    $('cp-s').style.background = 'linear-gradient(to right,hsl(' + h + ' 0% ' + l + '%),hsl(' + h + ' 100% ' + l + '%))';
+    $('cp-l').style.background = 'linear-gradient(to right,#000,hsl(' + h + ' ' + s + '% 50%),#fff)';
+  }
+  function showPanel(hex, keepText, hsl) {
+    hsl = hsl || toHsl(hex); cpHsl = hsl;
+    $('cp-h').value = hsl[0]; $('cp-s').value = hsl[1]; $('cp-l').value = hsl[2];
+    $('cp-ho').textContent = hsl[0] + '°'; $('cp-so').textContent = hsl[1] + '%'; $('cp-lo').textContent = hsl[2] + '%';
+    tracks(hsl[0], hsl[1], hsl[2]);
+    $('cp-native').value = hex;
+    if (!keepText) { $('cp-text').value = hex; $('cp-text').classList.remove('bad'); }
+    cpAcc = hex; showDeep();
+  }
+  function deepNow() { return !cpDeep ? deepOf(cpAcc) : cpDeep.hex || deepOf(cpAcc, cpDeep.f); }
+  function showDeep(keepText) {
+    var d = deepNow(), m = maxCh(cpAcc), f = cpDeep && cpDeep.f ? cpDeep.f : m ? Math.min(1, maxCh(d) / m) : 0.7;
+    $('cp-auto').checked = !cpDeep; $('cp-dnative').value = d; if (!keepText) { $('cp-dtext').value = d; $('cp-dtext').classList.remove('bad'); }
+    $('cp-d').value = Math.round(f * 100); $('cp-do').textContent = Math.round(f * 100) + '%';
+    $('cp-d').style.background = 'linear-gradient(to right,' + deepOf(cpAcc, 0.3) + ',' + cpAcc + ')';
+    var sw = $('cp-sw').children; sw[0].style.background = cpAcc; sw[1].style.background = d;
+  }
+  function loadDeep() { var a = currentColours().a; cpDeep = isCustom(a) && a.length > 7 ? { hex: a.substr(8) } : null; }
+  function syncPanel() { if (pan && !pan.hidden && document.activeElement && !pan.contains(document.activeElement)) { loadDeep(); showPanel(panelColour()); } }
+  function useAccent(hex, keepText, hsl) {
+    showPanel(hex, keepText, hsl);
+    clearTimeout(cpTimer); // the design redraws at most every 60 ms while dragging
+    commit();
+  }
+  function commit() {
+    var v = cpAcc + (cpDeep ? '/' + deepNow() : '');
+    cpTimer = setTimeout(function () { setColours({ a: v, p: currentColours().p }); }, 60);
+  }
+  function closePanel() { pan.hidden = true; pbtn.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', outsidePanel, true); }
+  function outsidePanel(e) { if (!pan.contains(e.target) && e.target !== pbtn) closePanel(); }
+  pbtn.onclick = function () {
+    if (!pan.hidden) { closePanel(); return; }
+    Array.prototype.forEach.call(document.querySelectorAll('.cpick ul'), function (u) { u.hidden = true; });
+    pan.hidden = false; pbtn.setAttribute('aria-expanded', 'true'); loadDeep(); showPanel(panelColour());
+    document.addEventListener('mousedown', outsidePanel, true);
+  };
+  pan.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { closePanel(); pbtn.focus(); } });
+  $('cp-native').addEventListener('input', function () { useAccent(this.value.toLowerCase()); });
+  ['cp-h', 'cp-s', 'cp-l'].forEach(function (id) {
+    $(id).addEventListener('input', function () { var h = +$('cp-h').value, s = +$('cp-s').value, l = +$('cp-l').value; useAccent(fromHsl(h, s, l), false, [h, s, l]); });
+  });
+  $('cp-text').addEventListener('input', function () { var x = parseColour(this.value); this.classList.toggle('bad', !x && !!this.value.trim()); if (x) useAccent(x, true); });
+  function useDeep(d, keepText) { cpDeep = d; showDeep(keepText); clearTimeout(cpTimer); commit(); }
+  $('cp-auto').addEventListener('change', function () { useDeep(this.checked ? null : { f: 0.7 }); });
+  $('cp-d').addEventListener('input', function () { useDeep({ f: +this.value / 100 }); });
+  $('cp-dnative').addEventListener('input', function () { useDeep({ hex: this.value.toLowerCase() }); });
+  $('cp-dtext').addEventListener('input', function () { var x = parseColour(this.value); this.classList.toggle('bad', !x && !!this.value.trim()); if (x) useDeep({ hex: x }, true); });
+  $('cp-text').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var x = parseColour(this.value); if (x) { useAccent(x); this.select(); } } });
+  window.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement && document.activeElement.tagName === 'IFRAME') closePanel(); }, 0); });
   $('frame').addEventListener('load', sendColours);
 
   /* ---- routing: #/series  or  #/series/n ---- */

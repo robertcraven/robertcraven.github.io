@@ -29,6 +29,8 @@
   }
   // font override chosen in the variants browser (or passed as ?fd=&ft=&fu=&fm=)
   var ovr = null, covr = null; // font and colour overrides (from the variants browser or URL)
+  // a custom accent from the browser's colour picker: '#accent' (deeper partner automatic: the same hue at 70% brightness, like the named accents) or '#accent/#deep' (partner chosen by hand)
+  function deepOf(h) { return '#' + [1, 3, 5].map(function (i) { var x = Math.round(parseInt(h.substr(i, 2), 16) * 0.7).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); }
   function fontsOf(s) {
     var o = ovr || {};
     return { d: o.d || s.d, t: o.t || s.t, u: o.u || s.u, m: ovr ? (o.m || '') : (/Mono/.test(s.u) ? s.u : '') };
@@ -66,7 +68,7 @@
     v.setProperty('--accent', c[0]); v.setProperty('--deep', c[1]);
     ['--band','--on-band','--hl','--on','--markw','--lab-case','--lab-track'].forEach(function (x) { v.removeProperty(x); });
     if (s.vars) for (k in s.vars) v.setProperty('--' + k, s.vars[k]);
-    var AC = window.ARROW_COLOURS, ca = covr && AC && AC.accents[covr.a], cp = covr && AC && AC.pages[covr.p];
+    var AC = window.ARROW_COLOURS, ca = covr && AC && (/^#[0-9a-f]{6}(\/#[0-9a-f]{6})?$/i.test(covr.a || '') ? ['Custom', covr.a.substr(0, 7), covr.a.substr(8) || deepOf(covr.a)] : AC.accents[covr.a]), cp = covr && AC && AC.pages[covr.p];
     if (ca) {
       v.setProperty('--accent', ca[1]); v.setProperty('--deep', ca[2]); v.setProperty('--hl', ca[1]); v.setProperty('--on', '#ffffff');
       if (s.vars && s.vars.band) { v.setProperty('--band', ca[2]); v.setProperty('--on-band', '#ffffff'); }
