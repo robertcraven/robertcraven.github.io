@@ -73,6 +73,10 @@
   .notes > div { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
   .notes h4 { margin: 0 0 6px; font-size: 14px; }
   .notes p { margin: 0; color: var(--ink); font-size: 13px; }
+  .notes .plist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 13px; }
+  .notes .plist li { display: flex; align-items: center; gap: 8px; }
+  .notes .plist i { width: 26px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); flex: none; }
+  .notes .plist code { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); }
   .notes .chips { display: flex; gap: 4px; margin: 0 0 8px; }
   .notes .chips i { width: 22px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); }
   .foot { margin-top: 22px; color: var(--muted); font-size: 11.5px; }
@@ -203,11 +207,11 @@ var NOTES = [
    'MATS (#801323) is the closest brand to Arrow’s crimson: almost the same maroon, and MATS is a collaborator shown on our page. The UK AISI uses a much brighter red. Otherwise reds are rare in the field, so crimson still stands out, provided the logo and type look clearly different from MATS’s.'],
   ['Navy and blue are crowded', ['#1c467e', '#183655', '#121f2b', '#0b1440', '#2d476f', '#1630a6'],
    'MIRI, GovAI, Eleos, FAR.AI, Timaeus, Apollo, Transluce, SaferAI, Palisade and BlueDot all live in dark blue and periwinkle. Lapis would sit right in the middle of them: safe and serious, but hard to tell apart.'],
-  ['Open space', ['#b7791f', '#be185d', '#6d28d9', '#c2410c'],
-   'No one uses mustard or ochre, raspberry or magenta, or a clear violet; only Pivotal is dark purple. Deep greens are taken by METR, Redwood, LawZero, Arcadia and Apart, and warm clay and orange by Anthropic and FLI.']
+  ['Open space', ['#b7791f', '#a86a06', '#9a6b12', '#be185d', '#a21caf', '#6d28d9'],
+   [['Mustard', '#b7791f'], ['Amber', '#a86a06'], ['Ochre', '#9a6b12'], ['Raspberry', '#be185d'], ['Fuchsia', '#a21caf'], ['Violet', '#6d28d9']]]
 ];
 document.getElementById('notes').innerHTML = NOTES.map(function (n) {
-  return '<div><div class="chips">' + n[1].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><h4>' + n[0] + '</h4><p>' + n[2] + '</p></div>';
+  return '<div><div class="chips">' + n[1].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><h4>' + n[0] + '</h4>' + (typeof n[2] === 'string' ? '<p>' + n[2] + '</p>' : '<ul class="plist">' + n[2].map(function (c) { return '<li><i style="background:' + c[1] + '"></i>' + c[0] + ' <code>' + c[1] + '</code></li>'; }).join('') + '</ul>') + '</div>';
 }).join('');
 
 // cards
