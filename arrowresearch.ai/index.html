@@ -33,6 +33,7 @@
   .series .s-count { grid-row: 1; grid-column: 2; font-size: 12px; color: var(--muted); align-self: center; }
   .series .s-desc { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.35; }
   .series button[aria-current="true"] .s-title { color: var(--accent); }
+  .side-link { display: block; margin-top: 10px; color: var(--ink); font-weight: 600; }
   .side-foot { padding: 14px 22px 18px; border-top: 1px solid var(--rule); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
   kbd { font: inherit; font-size: 11px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--bg); }
 
@@ -152,6 +153,7 @@
   <div class="side-foot">
     Click a series, then a variant. In a variant: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step, <kbd>S</kbd> star, <kbd>Esc</kbd> back to the grid.
     Stars are saved in this browser.
+    <a class="side-link" href="brands/" target="arrow-brands">Compare with other AI safety brands &rarr;</a>
   </div>
 </aside>
 
@@ -176,6 +178,7 @@
         <button data-w="1280">Laptop</button>
         <button data-w="390">Phone</button>
       </div>
+      <a class="btn" id="v-brands" href="brands/" target="arrow-brands" title="Compare this design's colours and logo with other AI safety organisations (updates live)">Brands</a>
       <a class="btn" id="v-open" target="_blank" rel="noopener" title="Open in new tab"><span class="long">Open in new tab </span>&nearr;</a>
       <div class="fontbar" id="v-fonts" hidden>
         <span class="f-k">Fonts</span>
@@ -621,6 +624,12 @@
     renderSide();
   }
   window.addEventListener('hashchange', route);
+  // the previewed design reports its real colours and heading font; the brand comparison page (brands/) reads them from here, live
+  window.addEventListener('message', function (e) {
+    var st = e.data && e.data.arrowState; if (!st || !document.body.classList.contains('viewing')) return;
+    st.series = state.series; st.n = state.n; st.seriesTitle = byId[state.series] ? byId[state.series].title : state.series; st.hash = location.hash;
+    try { localStorage.setItem('arrow-variants-current', JSON.stringify(st)); } catch (x) {}
+  });
   // keys pressed inside the previewed page are forwarded here
   window.addEventListener('message', function (e) {
     var k = e.data && e.data.arrowKey; if (!k || !document.body.classList.contains('viewing')) return;

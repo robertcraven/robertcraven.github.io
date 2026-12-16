@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI safety brands</title>
+<style>
+  @font-face { font-family: 'Season Mix'; src: url('../series/selected/fonts/SeasonMix-Uprights.woff2') format('woff2'); font-weight: 300 900; }
+  @font-face { font-family: 'Season Sans'; src: url('../series/selected/fonts/SeasonSans-Uprights.woff2') format('woff2'); font-weight: 300 900; }
+  @font-face { font-family: 'Geist'; src: url('../series/selected/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; }
+  :root { --ink: #17181c; --muted: #5d636c; --rule: #e2e4e8; --bg: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .page { width: 1600px; margin: 0 auto; padding: 40px 56px 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 18px; }
+  .top a { color: var(--muted); }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .lede { color: var(--muted); margin: 0 0 28px; max-width: 1100px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 34px 0 12px; font-weight: 700; }
+  /* hue map */
+  .map { position: relative; height: 440px; border: 1px solid var(--rule); border-radius: 10px; background: #fafafa; }
+  .map .axis { position: absolute; left: 150px; right: 110px; bottom: 26px; height: 10px; border-radius: 5px;
+    background: linear-gradient(to right, hsl(0 70% 45%), hsl(30 70% 45%), hsl(60 70% 45%), hsl(90 70% 45%), hsl(120 70% 40%), hsl(150 70% 40%), hsl(180 70% 40%), hsl(210 70% 45%), hsl(240 70% 50%), hsl(270 70% 50%), hsl(300 70% 45%), hsl(330 70% 45%), hsl(360 70% 45%)); }
+  .map .mono { position: absolute; left: 0; top: 0; bottom: 0; width: 134px; border-right: 1px dashed var(--rule); padding: 12px 12px; font-size: 11px; color: var(--muted); }
+  .map .mono b { display: block; color: var(--ink); margin-bottom: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .map .mono span { display: flex; align-items: center; gap: 6px; margin: 3px 0; color: var(--ink); }
+  .map .mono i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); flex: none; }
+  .map .ylab { position: absolute; left: 150px; top: 8px; font-size: 11px; color: var(--muted); }
+  .map .ylab.b { top: auto; bottom: 42px; }
+  .map .xlab { position: absolute; bottom: 6px; font-size: 10.5px; color: var(--muted); transform: translateX(-50%); }
+  .dot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+  .dot i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .lab { position: absolute; font-size: 10.5px; white-space: nowrap; color: var(--ink); line-height: 1.2; }
+  .lab.us { font-weight: 800; font-size: 11.5px; }
+  .dot span { font-size: 10.5px; white-space: nowrap; margin-top: 2px; color: var(--ink); background: rgba(250,250,250,.85); padding: 0 2px; border-radius: 3px; }
+  .dot.us i { width: 26px; height: 26px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--ink); border-radius: 4px; }
+  .dot.us span { font-weight: 800; }
+  /* cards */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .card { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: #fff; }
+  .card img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: top; border-bottom: 1px solid var(--rule); background: #eee; }
+  .card .noshot { aspect-ratio: 2 / 1; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; background: #f4f4f5; border-bottom: 1px solid var(--rule); }
+  .card .body { padding: 10px 12px 12px; }
+  .card h3 { margin: 0; font-size: 14.5px; display: flex; gap: 6px; align-items: baseline; }
+  .card h3 em { font-style: normal; color: var(--muted); font-weight: 500; font-size: 12px; min-width: 1.6em; }
+  .card .cat { color: var(--muted); font-size: 12px; margin: 1px 0 8px; }
+  .sws { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sw { display: flex; flex-direction: column; align-items: flex-start; font: 10px/1.2 ui-monospace, Menlo, monospace; color: var(--muted); }
+  .sw i { width: 44px; height: 26px; border-radius: 5px; border: 1px solid rgba(0,0,0,.14); margin-bottom: 2px; }
+  .card .note { margin: 8px 0 0; font-size: 12px; color: var(--ink); }
+  .card.us { border: 2px solid var(--ink); }
+  .card.us .head { aspect-ratio: 2 / 1; display: flex; align-items: center; justify-content: center; gap: 14px; border-bottom: 1px solid var(--rule); font: 400 27px 'Season Mix', Georgia, serif; letter-spacing: -.01em; }
+  .card.us .head svg { width: 30px; height: 38px; }
+  .flag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: #fde8e8; color: #8a1c1c; margin-left: auto; }
+  .flag.ok { background: #e7f5ec; color: #1d6b3c; }
+  /* live entry (this design) */
+  .live { display: grid; grid-template-columns: 420px 1fr; gap: 24px; border: 2px dashed var(--ink); border-radius: 12px; padding: 18px; }
+  .live .head { border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 16px; height: 170px; font-size: 34px; letter-spacing: -.01em; border: 1px solid var(--rule); }
+  .live .head svg { width: 38px; height: 48px; flex: none; }
+  .live h3 { margin: 0 0 2px; font-size: 18px; }
+  .live .cat { color: var(--muted); margin: 0 0 12px; }
+  .live .near { margin: 14px 0 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .live .near b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 4px; }
+  .live .near span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); border-radius: 20px; padding: 3px 10px 3px 4px; font-size: 13px; }
+  .live .near span i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+  .live .near em { font-style: normal; color: var(--muted); font-size: 11.5px; }
+  .live .verdict { margin: 10px 0 0; font-size: 13.5px; }
+  .live .hint { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+  .dot.mine i { width: 28px; height: 28px; border-radius: 4px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px rgba(0,0,0,.12); }
+  .lab.mine { font-weight: 800; font-size: 12px; background: var(--ink); color: #fff; padding: 1px 5px; border-radius: 4px; }
+  .map .mono span.mine { font-weight: 800; }
+  /* notes */
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .notes > div { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .notes h4 { margin: 0 0 6px; font-size: 14px; }
+  .notes p { margin: 0; color: var(--ink); font-size: 13px; }
+  .notes .chips { display: flex; gap: 4px; margin: 0 0 8px; }
+  .notes .chips i { width: 22px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); }
+  .foot { margin-top: 22px; color: var(--muted); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><a id="back" href="../index.html">&larr; Design variants</a><span id="stamp"></span></div>
+  <h1>AI safety organisations: colours and look</h1>
+  <p class="lede">About 30 organisations, roughly by prominence. Each card shows the top of the homepage (captured 16 Dec 2026) and its page, text and accent colours, read from the live site. The map places each main accent by hue (left to right) and lightness (up and down). Grey ones are monochrome brands. Arrow's two current candidates are the squares; the large square is the design open in the variants browser, and it follows every change you make there.</p>
+
+  <h2>This design (live)</h2>
+  <div class="live" id="live"></div>
+
+  <h2>Where the accents sit</h2>
+  <div class="map" id="map">
+    <div class="mono" id="mono"><b>Monochrome</b></div>
+    <div class="ylab">lighter</div><div class="ylab b">darker</div>
+    <div class="axis"></div>
+  </div>
+
+  <h2>Arrow compared</h2>
+  <div class="notes" id="notes"></div>
+
+  <h2>The organisations</h2>
+  <div class="grid" id="grid"></div>
+
+  <p class="foot">Colours are approximate. They come from screenshots of each homepage, sampled by hand, plus our copies of collaborators' logos. Some sites show photos or video at the top, so their brand colour is the one in the logo or buttons. OpenAI, Conjecture and Coefficient Giving blocked automated screenshots; their entries give the well-known brand colours instead.</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="cascade" viewBox="0 0 126.70 160.00"><path d="M5.22 62.04L7.84 62.04C10.72 62.04 13.06 64.38 13.06 67.26L13.06 92.73C13.06 95.62 10.72 97.96 7.84 97.96L5.22 97.96C2.34 97.96 0.00 95.62 0.00 92.73L0.00 67.26C0.00 64.38 2.34 62.04 5.22 62.04ZM26.12 34.61C26.12 31.73 28.46 29.39 31.35 29.39L40.49 29.39C43.38 29.39 45.72 31.73 45.72 34.61L45.72 56.82C45.72 59.70 43.38 62.04 40.49 62.04L31.35 62.04C28.46 62.04 26.12 59.70 26.12 56.82L26.12 34.61ZM45.72 55.51C45.72 59.12 48.64 62.04 52.25 62.04C48.64 62.04 45.72 64.96 45.72 68.57C45.72 64.96 42.79 62.04 39.19 62.04C42.79 62.04 45.72 59.12 45.72 55.51ZM77.72 22.86C77.72 26.46 80.64 29.39 84.25 29.39C80.64 29.39 77.72 32.31 77.72 35.92C77.72 32.31 74.79 29.39 71.19 29.39C74.79 29.39 77.72 26.46 77.72 22.86ZM77.72 124.08C77.72 127.69 80.64 130.61 84.25 130.61C80.64 130.61 77.72 133.54 77.72 137.14C77.72 133.54 74.79 130.61 71.19 130.61C74.79 130.61 77.72 127.69 77.72 124.08ZM100.57 55.51C100.57 59.12 103.50 62.04 107.10 62.04C103.50 62.04 100.57 64.96 100.57 68.57C100.57 64.96 97.65 62.04 94.04 62.04C97.65 62.04 100.57 59.12 100.57 55.51ZM100.57 91.43C100.57 95.04 103.50 97.96 107.10 97.96C103.50 97.96 100.57 100.88 100.57 104.49C100.57 100.88 97.65 97.96 94.04 97.96C97.65 97.96 100.57 95.04 100.57 91.43ZM45.72 91.43C45.72 95.04 48.64 97.96 52.25 97.96C48.64 97.96 45.72 100.88 45.72 104.49C45.72 100.88 42.79 97.96 39.19 97.96C42.79 97.96 45.72 95.04 45.72 91.43ZM82.94 29.39L95.35 29.39C98.23 29.39 100.57 31.73 100.57 34.61L100.57 56.82C100.57 59.70 98.23 62.04 95.35 62.04L82.94 62.04C80.05 62.04 77.72 59.70 77.72 56.82L77.72 34.61C77.72 31.73 80.05 29.39 82.94 29.39ZM58.12 5.22C58.12 2.34 60.46 0.00 63.35 0.00L72.49 0.00C75.38 0.00 77.72 2.34 77.72 5.22L77.72 24.16C77.72 27.05 75.38 29.39 72.49 29.39L63.35 29.39C60.46 29.39 58.12 27.05 58.12 24.16L58.12 5.22ZM58.12 135.84C58.12 132.95 60.46 130.61 63.35 130.61L72.49 130.61C75.38 130.61 77.72 132.95 77.72 135.84L77.72 154.78C77.72 157.66 75.38 160.00 72.49 160.00L63.35 160.00C60.46 160.00 58.12 157.66 58.12 154.78L58.12 135.84ZM45.72 67.26C45.72 64.38 48.05 62.04 50.94 62.04L63.35 62.04C66.23 62.04 68.57 64.38 68.57 67.26L68.57 92.73C68.57 95.62 66.23 97.96 63.35 97.96L50.94 97.96C48.05 97.96 45.72 95.62 45.72 92.73L45.72 67.26ZM105.80 62.04L121.47 62.04C124.36 62.04 126.70 64.38 126.70 67.26L126.70 92.73C126.70 95.62 124.36 97.96 121.47 97.96L105.80 97.96C102.91 97.96 100.57 95.62 100.57 92.73L100.57 67.26C100.57 64.38 102.91 62.04 105.80 62.04ZM26.12 103.18C26.12 100.30 28.46 97.96 31.35 97.96L40.49 97.96C43.38 97.96 45.72 100.30 45.72 103.18L45.72 125.39C45.72 128.27 43.38 130.61 40.49 130.61L31.35 130.61C28.46 130.61 26.12 128.27 26.12 125.39L26.12 103.18ZM82.94 97.96L95.35 97.96C98.23 97.96 100.57 100.30 100.57 103.18L100.57 125.39C100.57 128.27 98.23 130.61 95.35 130.61L82.94 130.61C80.05 130.61 77.72 128.27 77.72 125.39L77.72 103.18C77.72 100.30 80.05 97.96 82.94 97.96Z"/></symbol></svg>
+
+<script src="../series/others/fonts.js"></script>
+<script>
+// n, name, category, page, text, accents [hex...], note, mono (no real accent)
+var ORGS = [
+  [1, 'Anthropic', 'Frontier lab, safety-focused', '#faf9f5', '#141413', ['#d97757'], 'Ivory page, serif headline, clay accent: the warm look to avoid.'],
+  [2, 'Google DeepMind', 'Frontier lab', '#ffffff', '#1f1f1f', ['#1a73e8'], 'White and black; colour comes from imagery and the Google blue mark.'],
+  [3, 'OpenAI', 'Frontier lab', '#ffffff', '#000000', [], 'Strict black and white.', true],
+  [4, 'UK AI Security Institute', 'Government', '#161a26', '#ffffff', ['#d80018'], 'Dark navy page with a bright red button and mark.'],
+  [5, 'METR', 'Evaluations', '#ffffff', '#14191f', ['#3a6e5e', '#fba6a6', '#f0de7a'], 'Forest-green banner; pastel pink, yellow and green in the logo.'],
+  [6, 'Redwood Research', 'Control and alignment', '#ffffff', '#1d2b25', ['#1d4b38', '#417e67'], 'White, dark forest green, photo of a redwood forest.'],
+  [7, 'Apollo Research', 'Evaluations, scheming', '#ffffff', '#111827', ['#1630a6', '#14cfb8'], 'Royal blue headline words, aqua top strip.'],
+  [8, 'Center for AI Safety', 'Research, field-building', '#ffffff', '#0d1b2a', ['#00a8f8'], 'White with a pale sky-blue gradient; light and airy.'],
+  [9, 'MIRI', 'Alignment, policy', '#183655', '#ffffff', ['#e2ad75'], 'Navy page, serif text, warm orange highlights.'],
+  [10, 'Epoch AI', 'Forecasting, data', '#ffffff', '#2d2e2f', ['#00a0a0', '#73f0e0'], 'White dashboard with a mint and teal accent.'],
+  [11, 'MATS', 'Training programme', '#f3f5f6', '#1b1b1f', ['#801323'], 'Pale grey page, maroon logo, "AI safety" in maroon.'],
+  [12, 'FAR.AI', 'Research', '#ffffff', '#2d476f', ['#2d476f', '#73d6a9'], 'Slate navy with a mint-green stripe.'],
+  [13, 'Future of Life Institute', 'Advocacy, grants', '#ffffff', '#040c19', ['#f85028', '#e0b890'], 'White, near-black, bright orange-red with warm photo tones.'],
+  [14, 'GovAI', 'Governance', '#121f2b', '#ffffff', ['#90a0f0'], 'Very dark navy page, serif, periwinkle button.'],
+  [15, 'Alignment Research Center', 'Theory, evaluations', '#fdfdfd', '#1a1a1a', ['#289090'], 'Plain serif text page; teal links only.', true],
+  [16, 'Goodfire', 'Interpretability', '#fbfaf6', '#1f1d1b', ['#e89078', '#78a0c0', '#f0d090'], 'Cream page, serif, scattered multicolour dots.'],
+  [17, 'Transluce', 'Interpretability, tools', '#ffffff', '#1d2a44', ['#3060d8', '#a8b8e0'], 'White, navy text, pale periwinkle and blue.'],
+  [18, 'CHAI (Berkeley)', 'Academic lab', '#464545', '#ffffff', ['#78a028'], 'Dark photo header with a lime-olive button.'],
+  [19, 'LawZero', 'Research (Bengio)', '#004032', '#ffffff', ['#004032', '#79c9d5'], 'Deep green page with a cyan glow; elegant serif.'],
+  [20, 'Conjecture', 'Research, policy', '#ffffff', '#000000', [], 'Black and white (site would not load for capture).', true],
+  [21, 'Palisade Research', 'Demonstrations, evaluations', '#e9ece5', '#202a37', ['#284068', '#486028'], 'Pale sage page, navy text, blue-green art.'],
+  [22, 'AI Futures Project', 'Forecasting', '#fffff8', '#1a1a1a', ['#286038'], 'Cream, black serif, sage-green chart.', true],
+  [23, 'Coefficient Giving', 'Funder', '#ffffff', '#111111', [], 'Black wordmark (site blocked capture).', true],
+  [24, 'Rethink Priorities', 'Research', '#ffffff', '#2a2428', ['#0c435d', '#48b8e0'], 'Petrol-blue logo, mountain photography.'],
+  [25, 'BlueDot Impact', 'Courses', '#010101', '#ffffff', ['#22509a'], 'Black page, white type, a blue glow.'],
+  [26, 'Forethought', 'Macrostrategy', '#fbfaf4', '#1d1c1a', ['#f8a890'], 'Cream graph paper, serif, a little salmon.', true],
+  [27, 'Timaeus', 'Interpretability', '#ffffff', '#010310', ['#171e30'], 'White, serif, very dark navy illustration.'],
+  [28, 'SaferAI', 'Ratings, governance', '#ffffff', '#1b2440', ['#90b0f0', '#285098'], 'White with pale-blue hexagons.'],
+  [29, 'Apart Research', 'Hackathons, research', '#ffffff', '#163628', ['#184830'], 'White, dark bottle green.'],
+  [30, 'Pivotal Research', 'Fellowship', '#2e1a36', '#ffffff', ['#2e1a36'], 'Deep aubergine-purple page.'],
+  [31, 'Arcadia Impact', 'Field-building, London', '#24332c', '#ffffff', ['#24332c'], 'Dark green page, serif, white type.'],
+  [32, 'Eleos AI', 'AI welfare', '#0b1440', '#ffffff', ['#0b1440', '#a0a8d0'], 'Deep navy page, light periwinkle.']
+];
+var SHOT_FAIL = { 3: 1, 20: 1, 23: 1 };
+var US = [['Arrow: crimson', '#8e1f2f'], ['Arrow: Lapis', '#1c467e']];
+
+function hsl(hex) {
+  var r = parseInt(hex.substr(1, 2), 16) / 255, g = parseInt(hex.substr(3, 2), 16) / 255, b = parseInt(hex.substr(5, 2), 16) / 255;
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0;
+  if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+  return [h, s, l];
+}
+function short(n) { return n.replace(' (Berkeley)', '').replace('UK AI Security Institute', 'UK AISI').replace('Center for AI Safety', 'CAIS').replace('Future of Life Institute', 'FLI').replace('Alignment Research Center', 'ARC').replace('Google DeepMind', 'DeepMind').replace(' Research', '').replace(' Impact', '').replace('AI Futures Project', 'AI Futures'); }
+
+// map
+var map = document.getElementById('map'), W = 1600 - 112 - 2, x0 = 150, x1 = W - 110, yTop = 40, yBot = 372, placed = [];
+[0, 60, 120, 180, 240, 300, 360].forEach(function (h) {
+  var e = document.createElement('div'); e.className = 'xlab'; e.style.left = (x0 + (x1 - x0) * h / 360) + 'px';
+  e.textContent = ['red', 'yellow', 'green', 'cyan', 'blue', 'magenta', 'red'][h / 60]; map.appendChild(e);
+});
+var pts = [];
+function put(label, hex, us) {
+  var c = hsl(hex), x = x0 + (x1 - x0) * c[0] / 360, y = yBot - (yBot - yTop) * Math.min(1, Math.max(0, (c[2] - 0.06) / 0.74));
+  pts.push({ label: label, hex: hex, us: us, x: x, y: y });
+}
+// dots stay at their true place; each label takes the first free spot around its dot
+function layout() {
+  var boxes = pts.map(function (p) { var r = p.us === 'live' ? 20 : p.us ? 16 : 11; return [p.x - r, p.y - r, p.x + r, p.y + r]; });
+  function free(b) { return !boxes.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; }); }
+  pts.forEach(function (p) {
+    var d = document.createElement('div'); d.className = 'dot' + (p.us === 'live' ? ' mine' : p.us ? ' us' : ''); d.style.left = p.x + 'px'; d.style.top = p.y + 'px';
+    d.innerHTML = '<i style="background:' + p.hex + '"></i>'; map.appendChild(d);
+  });
+  pts.forEach(function (p) {
+    var l = document.createElement('div'); l.className = 'lab' + (p.us === 'live' ? ' mine' : p.us ? ' us' : ''); l.textContent = p.label; map.appendChild(l);
+    var w = l.offsetWidth, h = l.offsetHeight, r = p.us === 'live' ? 21 : p.us ? 17 : 12, tries = [], b, i;
+    [0, 1, 2, 3].forEach(function (k) { var g = k * 15;
+      tries.push([p.x - w / 2, p.y + r + g], [p.x - w / 2, p.y - r - h - g], [p.x + r + 2 + g, p.y - h / 2], [p.x - r - 2 - w - g, p.y - h / 2],
+                 [p.x + r, p.y + r / 2 + g], [p.x - r - w, p.y + r / 2 + g], [p.x + r, p.y - r / 2 - h - g], [p.x - r - w, p.y - r / 2 - h - g]); });
+    for (i = 0; i < tries.length; i++) { b = [tries[i][0], tries[i][1], tries[i][0] + w, tries[i][1] + h]; if (free(b)) break; }
+    if (i === tries.length) b = [tries[0][0], tries[0][1], tries[0][0] + w, tries[0][1] + h];
+    boxes.push(b); l.style.left = b[0] + 'px'; l.style.top = b[1] + 'px';
+  });
+}
+function drawMap(cur) {
+  Array.prototype.forEach.call(map.querySelectorAll('.dot, .lab'), function (e) { e.remove(); });
+  pts = [];
+  var mono = document.getElementById('mono'); mono.innerHTML = '<b>Monochrome</b>';
+  if (cur && hsl(cur.accent)[1] < 0.12) mono.insertAdjacentHTML('beforeend', '<span class="mine"><i style="background:' + cur.accent + '"></i>This design</span>');
+  else if (cur) put('This design', cur.accent, 'live');
+  US.forEach(function (u) { put(u[0], u[1], true); });
+  ORGS.forEach(function (o) {
+    if (o[7] || !o[5].length) { mono.insertAdjacentHTML('beforeend', '<span><i style="background:' + o[4] + '"></i>' + short(o[1]) + '</span>'); return; }
+    put(short(o[1]), o[5][0], false);
+  });
+  layout();
+}
+
+// notes
+var NOTES = [
+  ['Crimson is shared, but with few', ['#8e1f2f', '#801323', '#d80018'],
+   'MATS (#801323) is the closest brand to Arrow’s crimson: almost the same maroon, and MATS is a collaborator shown on our page. The UK AISI uses a much brighter red. Otherwise reds are rare in the field, so crimson still stands out, provided the logo and type look clearly different from MATS’s.'],
+  ['Navy and blue are crowded', ['#1c467e', '#183655', '#121f2b', '#0b1440', '#2d476f', '#1630a6'],
+   'MIRI, GovAI, Eleos, FAR.AI, Timaeus, Apollo, Transluce, SaferAI, Palisade and BlueDot all live in dark blue and periwinkle. Lapis would sit right in the middle of them: safe and serious, but hard to tell apart.'],
+  ['Open space', ['#b7791f', '#be185d', '#6d28d9', '#c2410c'],
+   'No one uses mustard or ochre, raspberry or magenta, or a clear violet; only Pivotal is dark purple. Deep greens are taken by METR, Redwood, LawZero, Arcadia and Apart, and warm clay and orange by Anthropic and FLI.']
+];
+document.getElementById('notes').innerHTML = NOTES.map(function (n) {
+  return '<div><div class="chips">' + n[1].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><h4>' + n[0] + '</h4><p>' + n[2] + '</p></div>';
+}).join('');
+
+// cards
+function sw(hex, label) { return '<span class="sw"><i style="background:' + hex + '"></i>' + label + '</span>'; }
+var CLOSE = { 'MATS': 'close to crimson', 'UK AI Security Institute': 'red', 'MIRI': 'near Lapis', 'GovAI': 'near Lapis', 'Eleos AI': 'near Lapis', 'FAR.AI': 'near Lapis', 'Timaeus': 'near Lapis', 'Rethink Priorities': 'near Lapis' };
+var html = '<div class="card us"><div class="head"><svg fill="#8e1f2f"><use href="#cascade"/></svg>Arrow Research</div><div class="body"><h3><em>·</em>Arrow Research (current site)</h3><p class="cat">Season Mix on off-white</p><div class="sws">' +
+  sw('#fcfcfb', 'page') + sw('#1a1a19', 'text') + sw('#8e1f2f', '#8e1f2f') + sw('#5e1220', '#5e1220') + '</div><p class="note">Off-white, black type, one crimson accent. Lapis option: ' + '#1c467e.</p></div></div>';
+ORGS.forEach(function (o) {
+  var img = SHOT_FAIL[o[0]] ? '<div class="noshot">Site blocked the screenshot</div>' : '<img src="thumbs/' + ('0' + o[0]).slice(-2) + '.jpg" alt="">';
+  var flag = CLOSE[o[1]] ? '<span class="flag">' + CLOSE[o[1]] + '</span>' : '';
+  html += '<div class="card">' + img + '<div class="body"><h3><em>' + o[0] + '</em>' + o[1] + flag + '</h3><p class="cat">' + o[2] + '</p><div class="sws">' +
+    sw(o[3], 'page') + sw(o[4], 'text') + o[5].map(function (a) { return sw(a, a); }).join('') + '</div><p class="note">' + o[6] + '</p></div></div>';
+});
+document.getElementById('grid').innerHTML = html;
+
+// ---- the design open in the variants browser (saved there as 'arrow-variants-current') ----
+var DEFAULT = { name: 'Season Mix on off-white', series: 'selected', n: 1, seriesTitle: 'Selected', display: 'Season Mix', h1w: '600',
+  accent: '#8e1f2f', deep: '#5e1220', bg: '#fcfcfb', alt: '#f3f1ee', ink: '#1a1a19', muted: '#5f5d58', hash: '#/selected/1' };
+function lab(hex) {
+  var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  var X = (c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047, Y = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, Z = (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883;
+  function f(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+  return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+}
+function dE(a, b) { a = lab(a); b = lab(b); return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2)); }
+function hex6(v) { v = (v || '').trim().toLowerCase(); if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]; return /^#[0-9a-f]{6}$/.test(v) ? v : null; }
+var loadedFonts = {};
+function loadFont(f) {
+  if (!f || loadedFonts[f] || !window.ARROW_FONTS) return; loadedFonts[f] = 1;
+  var u = window.ARROW_FONTS.googleUrl(f); if (!u) return;
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l);
+}
+function current() {
+  var st = null; try { st = JSON.parse(localStorage.getItem('arrow-variants-current') || 'null'); } catch (e) {}
+  st = Object.assign({}, DEFAULT, st || {});
+  ['accent', 'deep', 'bg', 'alt', 'ink', 'muted'].forEach(function (k) { st[k] = hex6(st[k]) || DEFAULT[k]; });
+  return st;
+}
+function nearest(hex) {
+  var list = [];
+  ORGS.forEach(function (o) {
+    var cs = o[5].length ? o[5] : [o[4]], best = 1e9, bc = null;
+    cs.forEach(function (c) { var d = dE(hex, c); if (d < best) { best = d; bc = c; } });
+    list.push({ name: o[1], hex: bc, d: best, mono: !o[5].length });
+  });
+  return list.sort(function (a, b) { return a.d - b.d; }).slice(0, 4);
+}
+var lastKey = '';
+function renderLive() {
+  var st = current(), key = JSON.stringify(st);
+  if (key === lastKey) return; lastKey = key;
+  loadFont(st.display);
+  var stack = window.ARROW_FONTS ? window.ARROW_FONTS.stack(st.display) : '"' + st.display + '", Georgia, serif';
+  var near = nearest(st.accent), top = near[0];
+  var verdict = top.d < 12 ? 'Very close to <b>' + top.name + '</b>: hard to tell apart.' : top.d < 22 ? 'Close to <b>' + top.name + '</b>, but distinguishable.' : 'Well clear of every brand here (nearest: ' + top.name + ').';
+  document.getElementById('live').innerHTML =
+    '<div class="head" style="background:' + st.bg + ';color:' + st.ink + ';font-family:' + stack.replace(/"/g, '&quot;') + ';font-weight:' + (st.h1w || 600) + '"><svg fill="' + st.accent + '"><use href="#cascade"/></svg>Arrow Research</div>' +
+    '<div><h3>' + st.seriesTitle + ' ' + st.n + '. ' + st.name + '</h3><p class="cat">Headings in ' + st.display + '</p><div class="sws">' +
+    sw(st.bg, 'page') + sw(st.alt, 'panels') + sw(st.ink, 'text') + sw(st.accent, st.accent) + sw(st.deep, st.deep) + '</div>' +
+    '<p class="verdict">' + verdict + '</p>' +
+    '<p class="near"><b>Nearest accents</b>' + near.map(function (x) { return '<span><i style="background:' + x.hex + '"></i>' + x.name + ' <em>' + Math.round(x.d) + '</em></span>'; }).join('') + '</p>' +
+    '<p class="hint">Numbers are colour differences (ΔE): under about 12 looks the same, over about 25 clearly different. Change the design, colours or fonts in the variants browser and this updates.</p></div>';
+  document.getElementById('back').href = '../index.html' + (st.hash || '');
+  drawMap(st);
+}
+renderLive();
+window.addEventListener('storage', function (e) { if (e.key === 'arrow-variants-current') renderLive(); });
+setInterval(renderLive, 1500); // in case storage events don't arrive (some browsers, opened from a file)
+</script>
+</body>
+</html>

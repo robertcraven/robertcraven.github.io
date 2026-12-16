@@ -94,6 +94,12 @@
     for (k in s) if (!VARS[k] && s[k] !== '' && s[k] != null) { root.setAttribute('data-' + k, s[k]); attrsSet[k] = 1; }
     current = i;
     if (!window.ARROW_PACKED) { try { localStorage.setItem(KEY, i); } catch (e) {} }
+    // tell the variants browser what is actually shown (for the brand comparison page)
+    if (window.parent !== window) {
+      var st = { name: s.n, display: F.d, h1w: getComputedStyle(root).getPropertyValue('--h1w').trim() };
+      ['accent', 'deep', 'bg', 'alt', 'ink', 'muted'].forEach(function (x) { st[x] = v.getPropertyValue('--' + x).trim(); });
+      try { window.parent.postMessage({ arrowState: st }, '*'); } catch (e) {}
+    }
   }
   var qs = new URLSearchParams(location.search), q = parseInt(qs.get('s'), 10);
   if (qs.get('fd') || qs.get('ft') || qs.get('fu')) ovr = { d: qs.get('fd') || '', t: qs.get('ft') || '', u: qs.get('fu') || '', m: qs.get('fm') || '' };
