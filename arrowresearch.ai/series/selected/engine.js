@@ -29,7 +29,7 @@
   }
   // font override chosen in the variants browser (or passed as ?fd=&ft=&fu=&fm=)
   var ovr = null, covr = null; // font and colour overrides (from the variants browser or URL)
-  // a custom accent from the browser's colour picker: '#accent' (deeper partner automatic: the same hue at 70% brightness, like the named accents) or '#accent/#deep' (partner chosen by hand)
+  // a custom accent from the browser's colour picker: '#accent' (partner colour automatic: the same hue at 70% brightness, like the named accents) or '#accent/#partner' (chosen by hand, darker or lighter)
   function deepOf(h) { return '#' + [1, 3, 5].map(function (i) { var x = Math.round(parseInt(h.substr(i, 2), 16) * 0.7).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); }
   function fontsOf(s) {
     var o = ovr || {};
