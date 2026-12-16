@@ -30,6 +30,12 @@
   // font override chosen in the variants browser (or passed as ?fd=&ft=&fu=&fm=)
   var ovr = null, covr = null; // font and colour overrides (from the variants browser or URL)
   // a custom accent from the browser's colour picker: '#accent' (partner colour automatic: the same hue at 70% brightness, like the named accents) or '#accent/#partner' (chosen by hand, darker or lighter)
+  // '#111111' or '#ffffff' for text on background h, whichever has the higher contrast ratio (WCAG relative luminance)
+  function textOn(h) {
+    var L = [1, 3, 5].map(function (i) { var c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    L = 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2];
+    return 1.05 / (L + 0.05) >= (L + 0.05) / 0.0556 ? '#ffffff' : '#111111';
+  }
   function deepOf(h) { return '#' + [1, 3, 5].map(function (i) { var x = Math.round(parseInt(h.substr(i, 2), 16) * 0.7).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); }
   function fontsOf(s) {
     var o = ovr || {};
@@ -66,12 +72,13 @@
     [F.d, F.t, F.u, F.m].forEach(loadFont);
     v.setProperty('--bg', b.bg); v.setProperty('--alt', b.alt); v.setProperty('--ink', b.ink); v.setProperty('--muted', b.muted); v.setProperty('--rule', b.rule);
     v.setProperty('--accent', c[0]); v.setProperty('--deep', c[1]);
-    ['--band','--on-band','--hl','--on','--markw','--lab-case','--lab-track'].forEach(function (x) { v.removeProperty(x); });
+    ['--band','--on-band','--hl','--on','--on-deep','--markw','--lab-case','--lab-track'].forEach(function (x) { v.removeProperty(x); });
     if (s.vars) for (k in s.vars) v.setProperty('--' + k, s.vars[k]);
     var AC = window.ARROW_COLOURS, ca = covr && AC && (/^#[0-9a-f]{6}(\/#[0-9a-f]{6})?$/i.test(covr.a || '') ? ['Custom', covr.a.substr(0, 7), covr.a.substr(8) || deepOf(covr.a)] : AC.accents[covr.a]), cp = covr && AC && AC.pages[covr.p];
     if (ca) {
-      v.setProperty('--accent', ca[1]); v.setProperty('--deep', ca[2]); v.setProperty('--hl', ca[1]); v.setProperty('--on', '#ffffff');
-      if (s.vars && s.vars.band) { v.setProperty('--band', ca[2]); v.setProperty('--on-band', '#ffffff'); }
+      // text on the accent, on its partner colour and on bands: black or white, whichever contrasts more (a light accent or partner gets black text)
+      v.setProperty('--accent', ca[1]); v.setProperty('--deep', ca[2]); v.setProperty('--hl', ca[1]); v.setProperty('--on', textOn(ca[1])); v.setProperty('--on-deep', textOn(ca[2]));
+      if (s.vars && s.vars.band) { v.setProperty('--band', ca[2]); v.setProperty('--on-band', textOn(ca[2])); }
     }
     if (cp) { v.setProperty('--bg', cp[1]); v.setProperty('--alt', cp[2]); v.setProperty('--ink', cp[3]); v.setProperty('--muted', cp[4]); v.setProperty('--rule', cp[5]); }
     v.setProperty('--display', stack(F.d)); v.setProperty('--text', stack(F.t)); v.setProperty('--ui', stack(F.u));

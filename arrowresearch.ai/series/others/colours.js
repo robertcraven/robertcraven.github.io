@@ -31,6 +31,10 @@
     'steel':    ['Steel blue', '#2f6f8f', '#1f4f67'],
     'slate':    ['Slate', '#44607a', '#2f4559'],
     'oxford':   ['Oxford blue', '#1f4e8c', '#002147'],
+    // added 2026-12-16: steps between Oxford blue and Navy
+    'lapis':    ['Lapis', '#1c467e', '#13315a'],
+    'yale':     ['Yale blue', '#00356b', '#00254b'],
+    'prussian': ['Prussian blue', '#003153', '#00223a'],
     'navy':     ['Navy', '#13294b', '#0b1a33'],
     'cobalt':   ['Cobalt', '#1f4fbf', '#143a91'],
     'pureblue': ['Pure blue', '#0047ff', '#0030b0'],
@@ -47,8 +51,8 @@
   };
   var PAGES = {
     // key: [label, bg, alt, ink, muted, rule]
-    'white':    ['White, neutral', '#ffffff', '#f3f4f6', '#15171c', '#5b616b', '#e1e4e8'],
-    'warmwhite':['White, warm', '#ffffff', '#f4f3f1', '#1a1a19', '#5f5d58', '#e4e1dc'],
+    'white':    ['White, cool grey panels', '#ffffff', '#f3f4f6', '#15171c', '#5b616b', '#e1e4e8'],
+    'warmwhite':['White, warm grey panels', '#ffffff', '#f4f3f1', '#1a1a19', '#5f5d58', '#e4e1dc'],
     'offwhite': ['Off-white', '#fcfcfb', '#f3f1ee', '#1a1a19', '#5f5d58', '#e6e3de'],
     'warmgrey': ['Warm grey', '#f4f3f1', '#e9e7e3', '#2a2724', '#625c55', '#dcd8d2'],
     'stone':    ['Stone', '#f3f0eb', '#e7e2da', '#26231f', '#625b52', '#d8d1c6'],
@@ -67,7 +71,7 @@
     'lavender': ['Lavender tint', '#f7f6fd', '#ecebfa', '#16142b', '#5d5a78', '#e0ddf2'],
     'pink':     ['Pale pink', '#fdf6f7', '#f6e9ec', '#231a1c', '#675a5d', '#ecdde1'],
     'sand':     ['Sand', '#f6f3ec', '#ece7dc', '#22201b', '#625d52', '#ddd6c8'],
-    'graphite': ['Pale graphite', '#f2f3f4', '#e6e8ea', '#1d2024', '#5a6069', '#d8dbdf']
+    'graphite': ['Pale graphite', '#f1f1f1', '#e5e5e5', '#1c1c1c', '#5c5c5c', '#d6d6d6'] // 2026-12-16: was identical to Cool grey; now a true neutral grey
   };
   // whole palettes (page + accent) offered first
   var PALETTES = [

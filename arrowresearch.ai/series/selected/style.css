@@ -11,7 +11,7 @@
 
 :root {
   --bg: #ffffff; --alt: #f3f4f6; --ink: #15171c; --muted: #5b616b; --rule: #e1e4e8;
-  --accent: #8e1f2f; --deep: #5e1220; --on: #ffffff; --band: var(--accent); --on-band: #ffffff; --hl: var(--accent);
+  --accent: #8e1f2f; --deep: #5e1220; --on: #ffffff; --on-deep: var(--on); --band: var(--accent); --on-band: #ffffff; --hl: var(--accent);
   --display: Georgia, serif; --text: Georgia, serif; --ui: system-ui, sans-serif;
   --ts: 1.02rem; --lh: 1.6; --h1w: 600; --dw: 600; --ht: -0.02em; --hs: 1; --hi: normal; --lab-case: none; --lab-track: 0;
   --wrap: 1240px; --pad: 36px; --sp: 72px; --gap: 28px;
@@ -43,7 +43,7 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: var(--dw);
 .button { display: inline-flex; align-items: center; font: 600 .9rem/1 var(--ui); text-decoration: none; padding: .95em 1.6em; border-radius: var(--btn-radius); border: 1.5px solid var(--ink); color: var(--ink); background: transparent; transition: background .15s, color .15s, border-color .15s; }
 .button:hover { background: var(--ink); color: var(--bg); }
 .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on); }
-.button.primary:hover { background: var(--deep); border-color: var(--deep); color: var(--on); }
+.button.primary:hover { background: var(--deep); border-color: var(--deep); color: var(--on-deep); }
 
 /* ================= NAV (sticky) ================= */
 .nav { position: sticky; top: 0; z-index: 15; background: var(--bg); border-bottom: 1px solid var(--rule); font-family: var(--ui); }
@@ -57,7 +57,7 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: var(--dw);
 .nav nav a { text-decoration: none; color: var(--ink); }
 .nav nav a:hover { color: var(--accent); }
 .nav-cta { font: 600 .86rem/1 var(--ui); text-decoration: none; background: var(--accent); color: var(--on); padding: .75em 1.3em; border-radius: var(--btn-radius); }
-.nav-cta:hover { background: var(--deep); color: var(--on); }
+.nav-cta:hover { background: var(--deep); color: var(--on-deep); }
 [data-nav="band"] .nav { background: var(--band); border-bottom: 0; }
 [data-nav="band"] .brand, [data-nav="band"] .nav nav a { color: var(--on-band); }
 [data-nav="band"] .brand .mark { fill: var(--on-band); }
@@ -534,7 +534,7 @@ html:not([data-struct="v2"]) .v2-only { display: none !important; }
    a bottom bar with the copyright and "Back to top" */
 .site-footer { padding: 84px 0 0; } /* generous space above and below the footer content (2026-12-15) */
 .foot-in { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr); gap: 32px 48px; align-items: start; }
-.foot-in .brand { font-size: 1.35rem; }
+.foot-in .brand { font-size: 1.55rem; } /* a touch larger than the supporter logos (2026-12-16) */
 .foot-desc { font: .92rem/1.55 var(--ui); color: var(--muted); max-width: 30ch; margin: 14px 0 0 !important; }
 .foot-k { font: 600 .72rem var(--ui); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 4px !important; }
 .foot-nav, .foot-contact, .foot-support { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 10px; font: 500 .92rem var(--ui); }

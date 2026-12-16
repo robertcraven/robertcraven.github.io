@@ -20,7 +20,7 @@
 [data-ae="brutal"] .nav { border-bottom: 3px solid #111; }
 [data-ae="brutal"] .section + .section { border-top: 3px solid #111; }
 [data-ae="brutal"] .hero h1 { text-transform: uppercase; letter-spacing: -.02em; font-size: clamp(2.6rem, 6.4vw, 5.6rem); }
-[data-ae="brutal"] .hero h1 em { background: var(--accent); color: #fff; padding: 0 .12em; }
+[data-ae="brutal"] .hero h1 em { background: var(--accent); color: var(--on); padding: 0 .12em; }
 [data-ae="brutal"] .sec-head h2 { text-transform: uppercase; display: inline-block; border: 3px solid #111; padding: .12em .4em; font-size: clamp(1.4rem, 2.4vw, 2rem); }
 [data-ae="brutal"] .areas li, [data-ae="brutal"] .position, [data-ae="brutal"] .person { border: 3px solid #111 !important; padding: 16px !important; border-radius: 0 !important; background: #fff; }
 [data-ae="brutal"] .areas { gap: 0 !important; }

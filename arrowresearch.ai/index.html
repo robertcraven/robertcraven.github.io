@@ -477,7 +477,9 @@
     picker($('c-accent'), accItems, c.a, function (v) { setColours({ a: v, p: currentColours().p }); });
     syncPanel();
     var pageItems = [{ v: '', html: swatch(ownP, 'page') + designedP }];
-    for (k in AC.pages) pageItems.push({ v: k, html: swatch(pageCols(k), 'page') + AC.pages[k][0] + ' <span class="sw-code">' + AC.pages[k][1] + '</span>' });
+    // where two pages share a background (the two whites), also show the panel colour so they can be told apart
+    var bgCount = {}; for (k in AC.pages) bgCount[AC.pages[k][1]] = (bgCount[AC.pages[k][1]] || 0) + 1;
+    for (k in AC.pages) pageItems.push({ v: k, html: swatch(pageCols(k), 'page') + AC.pages[k][0] + ' <span class="sw-code">' + AC.pages[k][1] + (bgCount[AC.pages[k][1]] > 1 ? ' / ' + AC.pages[k][2] : '') + '</span>' });
     picker($('c-page'), pageItems, c.p, function (v) { setColours({ a: currentColours().a, p: v }); });
     $('c-reset').disabled = !c.a && !c.p;
   }
