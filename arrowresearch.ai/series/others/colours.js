@@ -76,6 +76,7 @@
   // whole palettes (page + accent) offered first
   var PALETTES = [
     { n: 'Crimson on warm white', a: 'crimson', p: 'warmwhite' },
+    { n: 'Lapis on warm grey', a: '#1c467e/#112a4c', p: 'warmgrey' }, // added 2026-12-16
     { n: 'Rust on warm grey', a: 'rust', p: 'warmgrey' },
     { n: 'Brand iris on white', a: 'iris', p: 'white' },
     { n: 'Oxford blue on white', a: 'oxford', p: 'white' },
