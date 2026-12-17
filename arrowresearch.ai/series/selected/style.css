@@ -512,18 +512,19 @@ html:not([data-struct="v2"]) .v2-only { display: none !important; }
 /* collaborators and supporters band */
 .s-partners .pt-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px 40px; align-items: center; padding: 26px 0; border-top: 1px solid var(--rule); }
 .s-partners .pt-row:last-child { border-bottom: 1px solid var(--rule); }
-/* collaborators (five since Arcadia Impact was added, 2026-12-15): one row where they fit (923px); otherwise 3 + 2,
+/* collaborators (five since Arcadia Impact was added, 2026-12-15): one row where they fit (about 1090px with 60px gaps); otherwise 3 + 2,
    and 2 + 2 + 1 on narrow screens, never a lone logo on its own row after four */
-.s-partners .logos { column-gap: 40px; }
+.s-partners .logos { column-gap: 60px; } /* wider gaps 2026-12-16 (was 40px) */
+@media (max-width: 600px) { .s-partners .logos { column-gap: 40px; } }
 .s-partners .logos.collab { container-type: inline-size; }
 /* no "We work with" label (2026-12-15): the logos sit directly under the heading, about 15% larger */
 .s-partners .pt-row { grid-template-columns: minmax(0, 1fr); }
 .s-partners .logos .lg-metr { height: 31px; } .s-partners .logos .lg-redwood { height: 44px; } .s-partners .logos .lg-mats { height: 44px; }
 .s-partners .logos .lg-pivotal { height: 33px; } .s-partners .logos .lg-arcadia { height: 34px; }
 .s-partners .logos.collab img { max-width: 100%; object-fit: contain; object-position: left center; }
-@container (max-width: 1050px) { .s-partners .logos.collab > li { flex: 0 0 calc((100% - 80px) / 3); } }
+@container (max-width: 1100px) { .s-partners .logos.collab > li { flex: 0 0 calc((100% - 120px) / 3); } }
 @container (max-width: 480px) { .s-partners .logos.collab > li { flex: 0 0 calc((100% - 40px) / 2); } }
-@container (max-width: 1050px) { .s-partners .logos.collab > li:last-child { flex: 0 1 auto; } } /* the last logo has room: keep its full size */
+@container (max-width: 1100px) { .s-partners .logos.collab > li:last-child { flex: 0 1 auto; } } /* the last logo has room: keep its full size */
 .s-partners .minor { font: 700 .78rem var(--mono, var(--ui)); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 0; }
 @media (max-width: 700px) { .s-partners .pt-row { grid-template-columns: 1fr; } }
 /* footer section links */
