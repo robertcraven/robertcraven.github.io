@@ -345,7 +345,7 @@
         function goArea() {
           if (root.dataset.struct !== 'v2') return;
           active = counts[a.dataset.tag] ? a.dataset.tag : 'All'; render();
-          document.getElementById('research').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('research').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         }
         a.addEventListener('click', goArea);
         a.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goArea(); } });
@@ -437,6 +437,8 @@
     if (navBtn && navBar) {
       var setNav = function (open) {
         root.classList.toggle('nav-open', open);
+        // while the menu is open, Tab stays in the bar: the page behind can't be reached
+        Array.prototype.forEach.call(document.querySelectorAll('main, .site-footer'), function (el) { el.inert = open; });
         navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         navBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       };

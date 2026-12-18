@@ -729,3 +729,13 @@ html:not([data-tagline]) .t-only { display: none !important; }
 
 /* the hover arrow after each area title takes no space, so it can never wrap onto a line of its own (2026-12-14) */
 [data-struct="v2"] .areas li[data-tag] h3::after { display: inline-block; width: 0; white-space: nowrap; }
+
+/* ================= ACCESSIBILITY (2026-12-18) ================= */
+/* "Skip to content": hidden until reached with the keyboard */
+.skip-link { position: absolute; left: 12px; top: -100px; z-index: 1000; padding: 10px 14px; background: var(--bg); color: var(--ink); font: 600 .95rem/1 var(--ui); border: 2px solid var(--accent); border-radius: 6px; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+/* Respect the device's "reduce motion" setting: no smooth scrolling, no fades */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
