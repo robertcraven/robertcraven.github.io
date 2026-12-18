@@ -223,7 +223,6 @@
     }
     people.forEach(function (p, i) {
       p.addEventListener('click', function () { var opening = !dlg.open; if (opening) fitPhonePopup(); show(i); if (opening) { dlg.showModal(); root.classList.add('pf-open'); } });
-      p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } });
     });
     // phones: download the pop-up photos in the background once the page has loaded, so pop-ups open instantly
     window.addEventListener('load', function () {

@@ -288,6 +288,10 @@ svg.thumb-art { height: auto; }
 .person .role { font: 600 .82rem/1.3 var(--ui); color: var(--accent); margin: .3em 0 .45em; }
 .person .bio, .p-links { display: none !important; }
 .p-more { font: 600 .82rem var(--ui); color: var(--ink); border-bottom: 1.5px solid var(--accent); }
+/* 2026-12-18: "View profile" is a real <button> (the card was role="button"): drawn exactly like the old text */
+button.p-more { -webkit-appearance: none; appearance: none; background: none; border: 0; border-bottom: 1.5px solid var(--accent); border-radius: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; line-height: normal; vertical-align: baseline; }
+.person:has(.p-more:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; }
+@supports selector(:has(a)) { .p-more:focus-visible { outline: none; } }
 .person:hover .p-more, .person:hover h3 { color: var(--accent); }
 /* caption: colour bar under each photo */
 [data-team="caption"] .person { background: var(--band); color: var(--on-band); border-radius: var(--ph-radius); overflow: hidden; }
@@ -300,7 +304,7 @@ svg.thumb-art { height: auto; }
 [data-team="overlay"] .person img { border-radius: 0; }
 [data-team="overlay"] .person .p-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 16px 14px; color: #fff; background: linear-gradient(to top, rgba(0,0,0,.66), transparent); }
 [data-team="overlay"] .person .role { color: #fff; opacity: .9; font-weight: 500; margin-bottom: 0; }
-[data-team="overlay"] .p-more { display: none; }
+[data-team="overlay"] .p-more { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* hidden but still reachable with the keyboard */
 [data-team="overlay"] .person:hover h3 { color: #fff; }
 /* cards: bordered cards */
 [data-team="cards"] .person, [data-team="cards"] .advisor { border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 12px 16px; background: var(--bg); }
@@ -502,7 +506,7 @@ html:not([data-struct="v2"]) .v2-only { display: none !important; }
 .pub-filters button { font: 600 .82rem/1.2 var(--ui); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: .55em 0; color: var(--muted); cursor: pointer; }
 .pub-filters button:hover { color: var(--ink); }
 .pub-filters button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-.pub-filters .n { font-weight: 500; opacity: .6; margin-left: .35em; }
+.pub-filters .n { font-weight: 500; color: var(--muted); margin-left: .35em; } /* 2026-12-18: full grey, not 60% (contrast 6.4:1, was 2.6:1) */
 [data-struct="v2"] .pubs li.is-out, [data-struct="v2"] .pubs:not(.show-all) li.is-extra { display: none; }
 .pub-more { margin: 26px 0 0; }
 .pub-more .button { font-size: .84rem; padding: .75em 1.25em; }
