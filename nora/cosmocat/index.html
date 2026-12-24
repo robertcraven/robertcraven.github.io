@@ -2,16 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cosmo Cat">
 <title>Cosmo Cat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
-    touch-action: none; user-select: none; -webkit-user-select: none; }
-  canvas { display: block; width: 100vw; height: 100vh; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { position: fixed; inset: 0; }
+  /* safe-area insets keep buttons and the score clear of phone notches and rounded corners */
+  :root { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); }
+  canvas#game { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
   .ui { font-family: Orbitron, system-ui, sans-serif; color: #fff; }
-  #hud { position: fixed; top: 14px; right: 22px; text-align: right; pointer-events: none;
+  #hud { position: fixed; top: calc(14px + var(--st)); right: calc(22px + var(--sr)); text-align: right; pointer-events: none;
     text-shadow: 0 0 14px rgba(255, 200, 100, .55), 0 2px 4px rgba(0,0,0,.8); }
   #score { font-size: 36px; font-weight: 800; letter-spacing: 2px; display: inline-block; }
   #score .s { color: #ffd56a; margin-right: 8px; }
@@ -35,9 +44,42 @@
     text-shadow: 0 2px 6px #000; }
   .overlay .big { font-size: clamp(18px, 3vw, 26px); opacity: 1; color: #ffd56a; }
   .gone { display: none !important; }
-  #charBtn { position: fixed; top: 14px; left: 130px; background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 20px; padding: 6px 12px;
-    font-size: 12px; letter-spacing: 1px; cursor: pointer; }
+  /* top-left buttons: sound, character, home */
+  #tools { position: fixed; top: calc(14px + var(--st)); left: calc(14px + var(--sl)); display: flex; gap: 10px; z-index: 4; }
+  #tools button { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff;
+    border-radius: 20px; padding: 6px 12px; font: 500 12px Orbitron, system-ui, sans-serif; letter-spacing: 1px;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  #tools button:hover { background: rgba(255,255,255,.16); }
+  #tools svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #tools .key { opacity: .55; }
+  /* touch screens: big round icon buttons a child can hit easily */
+  body.touch #tools { gap: 12px; }
+  body.touch #tools button { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%;
+    background: rgba(10,16,40,.55); border-color: rgba(160,190,255,.35); }
+  body.touch #tools button .lbl, body.touch #tools .key { display: none; }
+  body.touch #tools svg { width: 24px; height: 24px; }
+  /* touch hints: which half of the screen jumps and which ducks (fade out after a few seconds) */
+  #touchHints { position: fixed; inset: 0; pointer-events: none; display: none; transition: opacity .8s; z-index: 2; }
+  body.touch #touchHints.show { display: flex; }
+  #touchHints.fade { opacity: 0; }
+  #touchHints > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 34vh; font: 800 clamp(12px, min(4vh, 3.6vw), 24px) Orbitron, system-ui, sans-serif; letter-spacing: 2px; color: #fff; white-space: nowrap;
+    text-shadow: 0 2px 8px #000; }
+  #touchHints > div + div { border-left: 2px dashed rgba(255,255,255,.25); }
+  #touchHints .arrow { font-size: clamp(34px, 10vh, 60px); line-height: 1; margin-bottom: 4px; animation: bob 1s ease-in-out infinite; }
+  #touchHints .duck .arrow { animation-direction: reverse; }
+  #touchHints small { font-size: .55em; letter-spacing: 2px; opacity: .75; margin-top: 4px; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  /* phone held upright: ask for landscape (the game is paused meanwhile) */
+  #rotate { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; background: rgba(2,4,12,.92); text-align: center; padding: 24px; }
+  #rotate.show { display: flex; }
+  #rotate .phone { width: 54px; height: 90px; border: 4px solid #9cc4ff; border-radius: 10px; animation: turn 2s ease-in-out infinite; }
+  @keyframes turn { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+  #rotate p { margin: 0; font-size: 18px; letter-spacing: 2px; line-height: 1.5; }
+  #rotate .small { font-size: 12px; opacity: .6; }
+  #rotate button { font: 800 13px Orbitron, system-ui, sans-serif; letter-spacing: 2px; padding: 10px 18px; color: #fff;
+    background: transparent; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; }
   #charMenu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(2, 4, 12, .55); z-index: 5; padding: 12px; }
   #charMenu .panel { background: rgba(10, 16, 40, .9); border: 1px solid rgba(160, 190, 255, .3); border-radius: 16px;
@@ -82,9 +124,43 @@
     color: #031; background: #9fffc0; border: none; border-radius: 8px; }
   .blink { animation: blink 1.4s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .35; } }
-  #mute { position: fixed; top: 14px; left: 14px; background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 20px; padding: 6px 12px;
-    font-size: 12px; letter-spacing: 1px; cursor: pointer; }
+  #tools .off { display: none; }
+  #mute.muted .on { display: none; } #mute.muted .off { display: inline; }
+  body.touch #charGrid .card:hover { background: rgba(255,255,255,.05); }
+  body.touch #swatches .sw { width: 40px; height: 40px; }
+  body.touch #charDone { padding: 13px 34px; font-size: 16px; }
+  body.touch #nameForm button, body.touch #nameInput { padding: 12px 16px; }
+  .overlay p { max-width: 92vw; }
+  /* short screens (phones on their side): shrink the home/game-over screens so everything fits */
+  @media (max-height: 520px) {
+    .overlay { inset: 0 0 20% 0; }
+    h1 { font-size: clamp(30px, 11vh, 60px); }
+    h2 { font-size: clamp(26px, 9vh, 48px); }
+    .overlay p { margin-top: 8px; font-size: clamp(11px, 3.2vh, 15px); }
+    .overlay .big { font-size: clamp(16px, 5vh, 22px); }
+    .board { margin-top: 8px; padding: 6px 14px; font-size: 12px; }
+    .board li { padding: 1px 0; }
+    .board h3 { margin-bottom: 2px; font-size: 10px; }
+    #nameForm { margin-top: 8px; gap: 6px; }
+    #nameForm label { font-size: 12px; }
+    /* picker: preview, colours and DONE on the left, character grid on the right */
+    #charMenu { padding: 8px calc(8px + var(--sr)) 8px calc(8px + var(--sl)); }
+    #charMenu .panel { width: min(900px, 100%); padding: 10px 14px; display: grid; grid-template-columns: 210px 1fr;
+      grid-template-areas: "title title" "top grid" "sw grid" "hint grid" "done grid"; column-gap: 16px; align-items: start; }
+    #charMenu h2 { grid-area: title; font-size: 16px; margin-bottom: 4px; }
+    #charMenu .top { grid-area: top; }
+    #charPreview { width: 150px; height: 120px; }
+    #charGrid { grid-area: grid; margin-top: 0; gap: 6px; }
+    #charGrid .card canvas { max-width: 80px; }
+    #charMenu h3 { display: none; }
+    #swatches { grid-area: sw; gap: 7px; margin-top: 6px; }
+    body.touch #swatches .sw { width: 34px; height: 34px; }
+    #charMenu .hint { grid-area: hint; margin: 8px 0 6px; }
+    #charDone { grid-area: done; justify-self: center; }
+  }
+  /* while typing a name on a phone, the keyboard covers half the screen: show only the name box */
+  #over.typing { justify-content: flex-start; padding-top: calc(10px + var(--st)); inset: 0; }
+  #over.typing h2, #over.typing .board { display: none; }
 </style>
 </head>
 <body>
@@ -97,8 +173,27 @@
   <div id="best">BEST 0</div>
 </div>
 
-<button id="mute" class="ui" title="Press S to turn sound on or off">SOUND ON</button>
-<button id="charBtn" class="ui">CHARACTER (C)</button>
+<div id="tools" class="ui">
+  <button id="mute" type="button" title="Sound on/off (S)" aria-label="Sound on or off">
+    <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
+    <span class="lbl"><span class="on">SOUND ON</span><span class="off">SOUND OFF</span></span><span class="key">S</span></button>
+  <button id="charBtn" type="button" title="Change character (C)" aria-label="Change character">
+    <svg viewBox="0 0 24 24"><path d="M5 20V9l3.5 3L12 6l3.5 6L19 9v11z"/><circle cx="9.5" cy="15.5" r=".6"/><circle cx="14.5" cy="15.5" r=".6"/></svg>
+    <span class="lbl">CHARACTER</span><span class="key">C</span></button>
+  <button id="homeBtn" type="button" title="Quit to the home screen (N)" aria-label="Home" class="gone">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+    <span class="lbl">HOME</span><span class="key">N</span></button>
+</div>
+
+<div id="touchHints"><div class="duck"><span class="arrow">▼</span>HOLD TO DUCK<small>left side</small></div>
+  <div class="jump"><span class="arrow">▲</span>TAP TO JUMP<small>right side</small></div></div>
+
+<div id="rotate" class="ui">
+  <div class="phone"></div>
+  <p>Turn your phone sideways<br>to play Cosmo Cat</p>
+  <p class="small">The game is paused</p>
+  <button id="rotateAnyway" type="button">PLAY UPRIGHT ANYWAY</button>
+</div>
 
 <div id="title" class="overlay ui">
   <h1>COSMO CAT</h1>
@@ -125,13 +220,33 @@
     <div id="charGrid"></div>
     <h3>COLOUR</h3>
     <div id="swatches"></div>
-    <p class="hint">← → character &nbsp;·&nbsp; ↑ ↓ colour &nbsp;·&nbsp; ENTER or C to play</p>
+    <p class="hint" id="charHint">← → character &nbsp;·&nbsp; ↑ ↓ colour &nbsp;·&nbsp; ENTER or C to play</p>
     <button id="charDone" type="button">DONE</button>
   </div>
 </div>
 
 <script>
 'use strict';
+// Older phones/browsers (Chrome before v99, older Samsung Internet) lack roundRect(); without it every frame
+// throws and the screen stays black. This fallback draws the same rounded rectangle with arcs.
+(function () {
+  function rr(x, y, w, h, r) {
+    let rad = Array.isArray(r) ? r : [r === undefined ? 0 : r];
+    rad = rad.map(v => typeof v === 'number' ? v : (v && v.x) || 0);
+    let [tl, tr, br, bl] = rad.length === 1 ? [rad[0], rad[0], rad[0], rad[0]]
+      : rad.length === 2 ? [rad[0], rad[1], rad[0], rad[1]]
+      : rad.length === 3 ? [rad[0], rad[1], rad[2], rad[1]] : rad;
+    if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; }
+    const k = Math.min(1, w / ((tl + tr) || 1), w / ((bl + br) || 1), h / ((tl + bl) || 1), h / ((tr + br) || 1));
+    tl *= k; tr *= k; br *= k; bl *= k;
+    this.moveTo(x + tl, y);
+    this.arcTo(x + w, y, x + w, y + h, tr); this.arcTo(x + w, y + h, x, y + h, br);
+    this.arcTo(x, y + h, x, y, bl); this.arcTo(x, y, x + w, y, tl);
+    this.closePath();
+  }
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = rr;
+  if (window.Path2D && !Path2D.prototype.roundRect) Path2D.prototype.roundRect = rr;
+})();
 
 /* ============================================================
    Tunables
@@ -604,6 +719,7 @@ function resize() {
   catX = clamp(W * 0.16, 110, 190);
   cvs.width = Math.round(innerWidth * dpr); cvs.height = Math.round(innerHeight * dpr);
   makeStarfield();
+  if (typeof checkOrientation === 'function') checkOrientation();
 }
 
 /* ============================================================
@@ -792,7 +908,7 @@ const sfx = {
   crash: () => { boom(); tone(180, 0.6, 'sawtooth', 0.06, 40); },
 };
 const muteBtn = document.getElementById('mute');
-function toggleMute() { muted = !muted; muteBtn.textContent = muted ? 'SOUND OFF' : 'SOUND ON'; }
+function toggleMute() { muted = !muted; muteBtn.classList.toggle('muted', muted); }
 muteBtn.addEventListener('pointerdown', e => { e.stopPropagation(); toggleMute(); });
 
 /* ============================================================
@@ -800,11 +916,36 @@ muteBtn.addEventListener('pointerdown', e => { e.stopPropagation(); toggleMute()
    ============================================================ */
 function press() {
   audio();
-  if (state === 'ready') { state = 'playing'; titleEl.classList.add('hidden'); reset(); jump(); }
+  if (state === 'ready') { state = 'playing'; titleEl.classList.add('hidden'); reset(); jump(); onGameStart(); }
   else if (state === 'playing') { if (cat.onGround) jump(); else cat.buffer = 0.12; }
   else if (state === 'over' && !awaitingName && T - overAt > 0.8) {
-    state = 'playing'; overEl.classList.add('hidden'); reset(); jump();
+    state = 'playing'; overEl.classList.add('hidden'); reset(); jump(); onGameStart();
   }
+}
+// A new game has started: on touch screens show the JUMP / DUCK hints for a few seconds and go full screen
+let hintTimers = [], gamesPlayed = 0, fsWanted = false;
+function onGameStart() {
+  gamesPlayed++;
+  if (!isTouch) return;
+  fsWanted = true;
+  const hints = document.getElementById('touchHints');
+  hintTimers.forEach(clearTimeout);
+  hints.classList.remove('fade'); hints.classList.add('show');
+  const showFor = gamesPlayed === 1 ? 4500 : 2500;
+  hintTimers = [setTimeout(() => hints.classList.add('fade'), showFor),
+                setTimeout(() => hints.classList.remove('show', 'fade'), showFor + 900)];
+}
+// Full screen (Android etc.) hides the browser bars. Browsers only allow it straight after a tap,
+// so it's requested on the finger lifting (pointerup). iPhones don't support it; "Add to Home Screen" works there.
+function goFullscreen() {
+  fsWanted = false;
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try {
+    const p = req.call(el, { navigationUI: 'hide' });
+    const lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+    if (p && p.then) p.then(lock, () => {}); else lock();
+  } catch (e) {}
 }
 // Quit the current game and go back to the home screen (title + top scores)
 function goHome() {
@@ -823,8 +964,43 @@ function jump() {
 let duckKey = false;
 const duckPtrs = new Set();
 const duckHeld = () => duckKey || duckPtrs.size > 0;
-const isTouch = matchMedia('(pointer: coarse)').matches;
-if (isTouch) document.getElementById('howto').textContent = 'Tap right side to jump · Hold left side to duck · Tap CHARACTER to change · Collect ★';
+// Touch mode: big icon buttons, touch wording, JUMP/DUCK hints, full screen, "turn sideways" screen.
+// Switched on for phones/tablets, or the first time anyone touches the screen.
+let isTouch = false;
+function setTouchUI() {
+  if (isTouch) return;
+  isTouch = true;
+  document.body.classList.add('touch');
+  document.getElementById('howto').textContent = 'Tap the right side to jump · Hold the left side to duck · Collect ★ · Jump into portals';
+  document.getElementById('charHint').textContent = 'Tap a character, then a colour';
+  againMsg.textContent = 'TAP to play again';
+  if (state !== 'loading') titleMsg.textContent = 'TAP to start';
+  nameInput.setAttribute('enterkeyhint', 'done');
+  checkOrientation();
+}
+// Phone held upright: show the "turn sideways" screen and pause (unless they chose to play upright)
+let uprightOK = false, rotatePaused = false;
+const rotateEl = document.getElementById('rotate');
+function checkOrientation() {
+  rotatePaused = isTouch && !uprightOK && innerHeight > innerWidth * 1.05 && !awaitingName;
+  rotateEl.classList.toggle('show', rotatePaused);
+  if (rotatePaused) { duckKey = false; duckPtrs.clear(); }
+}
+document.getElementById('rotateAnyway').addEventListener('pointerdown', e => e.stopPropagation());
+document.getElementById('rotateAnyway').addEventListener('click', () => { uprightOK = true; checkOrientation(); });
+addEventListener('orientationchange', () => setTimeout(() => { resize(); checkOrientation(); }, 200));
+// HOME button: shown during a game and on the game-over screen
+const homeBtn = document.getElementById('homeBtn');
+homeBtn.addEventListener('pointerdown', e => { e.stopPropagation(); goHome(); });
+let homeShown = false;
+function syncHomeBtn() {
+  const show = state === 'playing' || state === 'respawn' || (state === 'over' && !awaitingName);
+  if (show !== homeShown) { homeShown = show; homeBtn.classList.toggle('gone', !show); }
+}
+// On phones, while the name box has focus (keyboard up), show only the name box
+nameInput.addEventListener('focus', () => { if (isTouch) overEl.classList.add('typing'); });
+nameInput.addEventListener('blur', () => overEl.classList.remove('typing'));
+if (matchMedia('(pointer: coarse)').matches) setTouchUI();
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;    // typing a name
   if (menuOpen) {                                           // character picker controls
@@ -845,12 +1021,18 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.code === 'ArrowDown') duckKey = false; });
 addEventListener('blur', () => { duckKey = false; duckPtrs.clear(); });
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.pointerType === 'pen') setTouchUI(); }, true);
 cvs.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (rotatePaused) return;
   if (e.pointerType === 'touch' && state === 'playing' && e.clientX < innerWidth / 2) duckPtrs.add(e.pointerId);
   else press();
 });
-const endPtr = e => duckPtrs.delete(e.pointerId);
+const endPtr = e => {
+  duckPtrs.delete(e.pointerId);
+  // a finger lifting counts as a "user gesture" on phones: the right moment to unlock sound and go full screen
+  if (e.type === 'pointerup' && e.pointerType !== 'mouse') { audio(); if (fsWanted && state === 'playing') goFullscreen(); }
+};
 addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
 
 /* ============================================================
@@ -1120,7 +1302,8 @@ function die(cc, how = 'crash') {
     if (qualifies(sc)) {          // ask for a name before showing the table
       awaitingName = true;
       nameForm.classList.remove('gone'); againMsg.classList.add('gone');
-      nameInput.value = lastName; nameInput.focus(); nameInput.select();
+      nameInput.value = lastName;
+      if (!isTouch) { nameInput.focus(); nameInput.select(); }   // on phones, tapping the box opens the keyboard
     } else {
       nameForm.classList.add('gone'); againMsg.classList.remove('gone');
     }
@@ -2807,7 +2990,8 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   if (menuOpen) { T += dt; drawPreviews(); }   // game is paused while choosing a character
-  else update(dt);
+  else if (!rotatePaused) update(dt);          // ...and while a phone is held upright
+  syncHomeBtn();
   render();
   requestAnimationFrame(frame);
 }
@@ -2833,6 +3017,7 @@ const jobs = [
     .map(([i, r, y, spd, off]) => ({ p: planets[i], r, y, spd, off }));
   state = 'ready';
   titleMsg.textContent = 'Press SPACE or TAP to start';
+  if (isTouch) titleMsg.textContent = 'TAP to start';
 })();
 </script>
 </body>
