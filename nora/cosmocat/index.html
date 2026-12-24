@@ -126,6 +126,9 @@
   @keyframes blink { 50% { opacity: .35; } }
   #tools .off { display: none; }
   #mute.muted .on { display: none; } #mute.muted .off { display: inline; }
+  #pauseBtn .play { display: none; } #pauseBtn.paused .bars { display: none; } #pauseBtn.paused .play { display: inline; }
+  #pauseBtn svg .fill { fill: currentColor; stroke: none; }
+  #pausedMsg { z-index: 3; background: rgba(2,4,12,.45); inset: 0; }
   #fsBtn .ex { display: none; } #fsBtn.full .go { display: none; } #fsBtn.full .ex { display: inline; }
   body.touch #charGrid .card:hover { background: rgba(255,255,255,.05); }
   body.touch #swatches .sw { width: 40px; height: 40px; }
@@ -181,6 +184,9 @@
   <button id="charBtn" type="button" title="Change character (C)" aria-label="Change character">
     <svg viewBox="0 0 24 24"><path d="M5 20V9l3.5 3L12 6l3.5 6L19 9v11z"/><circle cx="9.5" cy="15.5" r=".6"/><circle cx="14.5" cy="15.5" r=".6"/></svg>
     <span class="lbl">CHARACTER</span><span class="key">C</span></button>
+  <button id="pauseBtn" type="button" title="Pause (P)" aria-label="Pause" class="gone">
+    <svg viewBox="0 0 24 24"><g class="bars"><rect class="fill" x="6" y="5" width="4" height="14" rx="1"/><rect class="fill" x="14" y="5" width="4" height="14" rx="1"/></g><path class="play fill" d="M7 5l12 7-12 7z"/></svg>
+    <span class="lbl"><span class="bars">PAUSE</span><span class="play">CARRY ON</span></span><span class="key">P</span></button>
   <button id="homeBtn" type="button" title="Quit to the home screen (N)" aria-label="Home" class="gone">
     <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
     <span class="lbl">HOME</span><span class="key">N</span></button>
@@ -203,7 +209,7 @@
   <h1>COSMO CAT</h1>
   <p id="titleMsg" class="blink">Generating the universe…</p>
   <div class="board"><h3>TOP CATS</h3><ol id="titleBoard"></ol></div>
-  <p id="howto">SPACE / ↑ jump · ↓ duck · C change character · S sound · N home · F full screen · 3 lives · Climb rockets &amp; wrecks · Hop meteors over acid · Avoid aliens · Collect ★ · Jump into portals</p>
+  <p id="howto">SPACE / ↑ jump · ↓ duck · C change character · S sound · P pause · N home · F full screen · 3 lives · Climb rockets &amp; wrecks · Hop meteors over acid · Avoid aliens · Collect ★ · Jump into portals</p>
 </div>
 
 <div id="over" class="overlay ui hidden">
@@ -215,6 +221,11 @@
   </form>
   <div class="board"><h3>TOP CATS</h3><ol id="overBoard"></ol></div>
   <p class="blink" id="againMsg">Press SPACE or TAP to play again</p>
+</div>
+
+<div id="pausedMsg" class="overlay ui gone">
+  <h2>PAUSED</h2>
+  <p class="big blink" id="pausedHint">Press P or SPACE to carry on</p>
 </div>
 
 <div id="charMenu" class="ui gone">
@@ -1002,6 +1013,7 @@ function setTouchUI() {
   document.getElementById('charHint').textContent = 'Tap a character, then a colour';
   againMsg.textContent = 'TAP to play again';
   if (state !== 'loading') titleMsg.textContent = 'TAP to start';
+  document.getElementById('pausedHint').textContent = 'TAP to carry on';
   nameInput.setAttribute('enterkeyhint', 'done');
   checkOrientation();
 }
@@ -1034,11 +1046,27 @@ document.addEventListener('webkitfullscreenchange', syncFsBtn);
 // HOME button: shown during a game and on the game-over screen
 const homeBtn = document.getElementById('homeBtn');
 homeBtn.addEventListener('pointerdown', e => { e.stopPropagation(); goHome(); });
-let homeShown = false;
+let homeShown = false, pauseShown = false;
 function syncHomeBtn() {
   const show = state === 'playing' || state === 'respawn' || (state === 'over' && !awaitingName);
   if (show !== homeShown) { homeShown = show; homeBtn.classList.toggle('gone', !show); }
+  const showP = state === 'playing' || state === 'respawn';
+  if (showP !== pauseShown) { pauseShown = showP; pauseBtn.classList.toggle('gone', !showP); }
+  if (!showP && paused) setPaused(false);
 }
+// PAUSE button (and P key): freezes the game until you press it again, tap the screen, or press P / SPACE.
+// The game also pauses by itself when you switch to another app or tab.
+let paused = false;
+const pauseBtn = document.getElementById('pauseBtn'), pausedMsg = document.getElementById('pausedMsg');
+function setPaused(on) {
+  if (on && state !== 'playing' && state !== 'respawn') return;
+  paused = on; duckKey = false; duckPtrs.clear();
+  pauseBtn.classList.toggle('paused', on);
+  pauseBtn.title = on ? 'Carry on (P)' : 'Pause (P)';
+  pausedMsg.classList.toggle('gone', !on);
+  if (on) { hintTimers.forEach(clearTimeout); document.getElementById('touchHints').classList.remove('show', 'fade'); }
+}
+pauseBtn.addEventListener('pointerdown', e => { e.stopPropagation(); setPaused(!paused); });
 // On phones, while the name box has focus (keyboard up), show only the name box
 nameInput.addEventListener('focus', () => { if (isTouch) overEl.classList.add('typing'); });
 nameInput.addEventListener('blur', () => overEl.classList.remove('typing'));
@@ -1055,6 +1083,8 @@ addEventListener('keydown', e => {
     else if (['Enter', 'Escape', 'KeyC', 'Space'].includes(e.code) && !e.repeat) closeMenu();
     return;
   }
+  if (e.code === 'KeyP' && !e.repeat) { setPaused(!paused); return; }
+  if (paused && ['Space', 'ArrowUp', 'KeyW', 'Escape', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) setPaused(false); return; }
   if (e.code === 'KeyC' && !e.repeat) { openMenu(); return; }
   if (e.code === 'KeyN' && !e.repeat) { goHome(); return; }
   if (e.code === 'KeyF' && !e.repeat && fsSupported) { toggleFullscreen(); return; }
@@ -1068,6 +1098,7 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.pointe
 cvs.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (rotatePaused) return;
+  if (paused) { setPaused(false); return; }        // tapping the screen carries on (without jumping)
   if (e.pointerType === 'touch' && state === 'playing' && e.clientX < innerWidth / 2) duckPtrs.add(e.pointerId);
   else press();
 });
@@ -3033,13 +3064,14 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   if (menuOpen) { T += dt; drawPreviews(); }   // game is paused while choosing a character
-  else if (!rotatePaused) update(dt);          // ...and while a phone is held upright
+  else if (!rotatePaused && !paused) update(dt);   // ...and while paused or a phone is held upright
   syncHomeBtn();
   render();
   requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange', () => {
   last = performance.now();
+  if (document.hidden) setPaused(true);          // switching apps/tabs pauses the game
   // coming back to the game: try to restart sound now (if the phone refuses, the next tap does it)
   if (!document.hidden && AC && AC.state !== 'running') { try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 });
