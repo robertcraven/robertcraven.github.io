@@ -869,9 +869,32 @@ function reset() {
    Audio (tiny synth)
    ============================================================ */
 let AC = null, muted = false;
+// iPhone silent switch: Safari treats web-page sound as "ambient" and mutes it when the phone is on silent.
+// iOS 17+ lets the page say it plays media sound instead; older iOS switches over once an <audio> element
+// has played, so a tenth of a second of silence (made here, no file needed) is played on the first tap.
+let silentTried = false;
+function unmuteIOS() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) {}
+  if (silentTried) return;
+  silentTried = true;
+  try {
+    const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);   // 0.1 s of 8 kHz 8-bit silence (WAV)
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+    const el = document.createElement('audio');
+    el.setAttribute('x-webkit-airplay', 'deny'); el.setAttribute('playsinline', '');
+    el.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+    const p = el.play();
+    if (p && p.catch) p.catch(() => { silentTried = false; });   // not allowed yet: try again on the next tap
+  } catch (e) {}
+}
 function audio() {
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-  if (AC && AC.state === 'suspended') AC.resume();
+  unmuteIOS();
+  if (!AC || AC.state === 'closed') { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  // 'suspended' (not yet allowed) or iPhone's 'interrupted' (after switching apps, locking, or a call): restart it
+  if (AC && AC.state !== 'running') { try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 }
 function tone(f, dur, type = 'sine', vol = 0.12, slide = null, delay = 0) {
   if (!AC || muted) return;
@@ -3015,7 +3038,11 @@ function frame(now) {
   render();
   requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange', () => { last = performance.now(); });
+document.addEventListener('visibilitychange', () => {
+  last = performance.now();
+  // coming back to the game: try to restart sound now (if the phone refuses, the next tap does it)
+  if (!document.hidden && AC && AC.state !== 'running') { try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+});
 addEventListener('resize', resize);
 
 resize();
