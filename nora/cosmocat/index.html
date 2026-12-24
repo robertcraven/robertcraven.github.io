@@ -126,6 +126,7 @@
   @keyframes blink { 50% { opacity: .35; } }
   #tools .off { display: none; }
   #mute.muted .on { display: none; } #mute.muted .off { display: inline; }
+  #fsBtn .ex { display: none; } #fsBtn.full .go { display: none; } #fsBtn.full .ex { display: inline; }
   body.touch #charGrid .card:hover { background: rgba(255,255,255,.05); }
   body.touch #swatches .sw { width: 40px; height: 40px; }
   body.touch #charDone { padding: 13px 34px; font-size: 16px; }
@@ -183,6 +184,9 @@
   <button id="homeBtn" type="button" title="Quit to the home screen (N)" aria-label="Home" class="gone">
     <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
     <span class="lbl">HOME</span><span class="key">N</span></button>
+  <button id="fsBtn" type="button" title="Full screen on/off (F)" aria-label="Full screen" class="gone">
+    <svg viewBox="0 0 24 24"><path class="go" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="ex" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+    <span class="lbl"><span class="go">FULL SCREEN</span><span class="ex">EXIT FULL SCREEN</span></span><span class="key">F</span></button>
 </div>
 
 <div id="touchHints"><div class="duck"><span class="arrow">▼</span>HOLD TO DUCK<small>left side</small></div>
@@ -199,7 +203,7 @@
   <h1>COSMO CAT</h1>
   <p id="titleMsg" class="blink">Generating the universe…</p>
   <div class="board"><h3>TOP CATS</h3><ol id="titleBoard"></ol></div>
-  <p id="howto">SPACE / ↑ jump · ↓ duck · C change character · S sound · N home · 3 lives · Climb rockets &amp; wrecks · Hop meteors over acid · Avoid aliens · Collect ★ · Jump into portals</p>
+  <p id="howto">SPACE / ↑ jump · ↓ duck · C change character · S sound · N home · F full screen · 3 lives · Climb rockets &amp; wrecks · Hop meteors over acid · Avoid aliens · Collect ★ · Jump into portals</p>
 </div>
 
 <div id="over" class="overlay ui hidden">
@@ -989,6 +993,21 @@ function checkOrientation() {
 document.getElementById('rotateAnyway').addEventListener('pointerdown', e => e.stopPropagation());
 document.getElementById('rotateAnyway').addEventListener('click', () => { uprightOK = true; checkOrientation(); });
 addEventListener('orientationchange', () => setTimeout(() => { resize(); checkOrientation(); }, 200));
+// FULL SCREEN button (and F key): toggles full screen. Hidden where the browser can't do it (iPhone Safari).
+const fsBtn = document.getElementById('fsBtn');
+const fsSupported = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function toggleFullscreen() {
+  if (!isFull()) { goFullscreen(); return; }
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  try { const p = exit && exit.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function syncFsBtn() { fsBtn.classList.toggle('full', isFull()); }
+if (fsSupported) fsBtn.classList.remove('gone');
+fsBtn.addEventListener('pointerdown', e => e.stopPropagation());
+fsBtn.addEventListener('click', toggleFullscreen);       // click = finger lifted, which browsers accept for full screen
+document.addEventListener('fullscreenchange', syncFsBtn);
+document.addEventListener('webkitfullscreenchange', syncFsBtn);
 // HOME button: shown during a game and on the game-over screen
 const homeBtn = document.getElementById('homeBtn');
 homeBtn.addEventListener('pointerdown', e => { e.stopPropagation(); goHome(); });
@@ -1015,6 +1034,7 @@ addEventListener('keydown', e => {
   }
   if (e.code === 'KeyC' && !e.repeat) { openMenu(); return; }
   if (e.code === 'KeyN' && !e.repeat) { goHome(); return; }
+  if (e.code === 'KeyF' && !e.repeat && fsSupported) { toggleFullscreen(); return; }
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) press(); }
   if (e.code === 'ArrowDown') { e.preventDefault(); duckKey = true; }
   if ((e.code === 'KeyS' || e.code === 'KeyM') && !e.repeat) toggleMute();   // S (or M) = sound on/off
